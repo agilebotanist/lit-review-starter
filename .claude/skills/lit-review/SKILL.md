@@ -174,7 +174,7 @@ cheapest and most deterministic first:
    It flags; it does not certify.
 3. **The student** judges whether the source supports the argument, and signs off.
 
-One line per claim: id, claim, source key, result (verbatim / partial / not found),
+One line per claim, one fact per line: id, claim, source key, result (grep: verbatim / partial / not found; DOI: match / mismatch),
 `file:line`, action. A claim that is not found is rewritten or dropped, never kept on
 trust. If grep can answer it, grep answers it.
 
