@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "paper_search_server": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["paper-search-mcp"],
+      "env": {
+        "SEMANTIC_SCHOLAR_API_KEY": "${SEMANTIC_SCHOLAR_API_KEY:-}"
+      }
+    }
+  }
+}

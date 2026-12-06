@@ -1,0 +1,5 @@
+# Publisher PDFs are copyrighted: keep them local, do not push them to a public repo.
+# Remove this line only if the repository is private.
+lit/pdfs/*.pdf
+
+.DS_Store
