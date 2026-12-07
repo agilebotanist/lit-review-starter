@@ -23,6 +23,7 @@ The agents' files are kept exactly as they wrote them.
 | [lit/insights/verification.md](lit/insights/verification.md) | the log of every check the agent made on the draft | Claude Code, Opus 5.5 (T4) |
 | [checks/](checks/) | the output of `check_numbers.py` on each summary | run for this page |
 | [models/](models/) | the same summary by six more agents and models | each agent (T3) |
+| [weak/verification_gemma.md](weak/verification_gemma.md) | a verification log with rows for checks that never ran | pi with Gemma 4 12B, local (T3) |
 | [quality.md](quality.md) | how the eight summaries compare: coverage, pages, quotes, invented fields | scored for this page with [score_summaries.py](score_summaries.py) |
 
 ## Step 1: convert with page markers

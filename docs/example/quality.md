@@ -102,6 +102,20 @@ thesis section as pending, as the prompt asked. Nemotron scored relevance agains
 questions that did not exist; Gemma assigned the paper to thesis section 2.2 and left the
 citation count as the template's `<N>`.
 
+**A log row can claim a check that never ran.** Gemma also wrote two rows in
+`lit/insights/verification.md` during T3 ([the log as it left it](weak/verification_gemma.md),
+rows V1 and V2 after the header):
+
+| What the row says | What happened |
+|---|---|
+| `grep -n "41.64"`, verbatim, line 59, p. 2 | it ran `grep -nE "41%\|30%"`; line 59 (the abstract) says "41%"; 41.64 is on line 220, p. 7 |
+| `grep -n "30.3"`, verbatim, line 59, p. 2 | line 59 says "30%"; the paper's figure is 30.26 (p. 7) |
+
+The summary itself was right: it says 41% and 30% and cites p. 2. The log is what is
+wrong, and a log is the one file you trust without rereading. Rerun one or two of its
+commands yourself and see if the line it names says what the row claims. In the T4 run
+the same model logged six checks, each with the right line and page.
+
 ## In short
 
 The strongest summaries (Opus, Sonnet, Codex, Inkling 2 Small, DeepSeek, agy) are close on
