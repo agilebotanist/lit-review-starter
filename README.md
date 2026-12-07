@@ -9,8 +9,8 @@ your thesis. Every step leaves a file you can open, search and check:
 | the full paper | a one-page summary in `lit/summaries/` | page numbers on every finding |
 | all the summaries | one insight per chapter section in `lit/insights/` | a row per claim in `verification.md` |
 
-To see what this looks like on a real paper, a good summary next to a weak one and a
-verified draft with its log, read [the worked example](docs/example/README.md).
+To see what this looks like on a real paper, step by step, from `topic.md` to a verified
+draft with its log, read [the worked example](docs/example/README.md).
 
 The method behind it is explained in [the slides](docs/slides/README.md), a 25-minute talk
 for thesis students (PDF).
@@ -215,7 +215,7 @@ Say what you want in plain words; the agent follows the `lit-review` skill.
 | 6 | "Draft section 2.2 in work/ from the insight." | a draft you rewrite |
 
 Read every file it writes. Ask it to fix the file, not to "remember" the fix.
-Phases 3 and 5 on one real paper, with the files the agents wrote: [docs/example](docs/example/README.md).
+One real paper through these steps, with the files the agents wrote: [docs/example](docs/example/README.md).
 
 ## Already have a review?
 

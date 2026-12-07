@@ -7,7 +7,7 @@ The ten key results below are specific to this paper. To score summaries of anot
 write its own list first, from the paper and not from a summary.
 
 Run from the root of the starter:
-    uv run docs/example/score_summaries.py
+    uv run docs/example/3-summarise/score_summaries.py
 """
 import re
 import subprocess
@@ -15,17 +15,17 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-PAPER = HERE / "lit/converted/he2025speed.md"
+ROOT = HERE.parents[2]
+PAPER = HERE.parent / "2-convert/he2025speed.md"
 CHECK = ROOT / ".claude/skills/lit-review/scripts/check_numbers.py"
 SUMMARIES = {
-    "Claude Code (Opus 5.5)": HERE / "lit/summaries/he2025speed.md",
+    "Claude Code (Opus 5.5)": HERE / "summary_opus.md",
     "Claude Code (Sonnet 5.5)": HERE / "models/claude-sonnet-5.5.md",
     "agy (Gemini 4 Hydrogen High)": HERE / "models/agy-gemini-4-hydrogen-high.md",
     "opencode + DeepSeek V4.1 Flash": HERE / "models/opencode-deepseek-v4.1-flash.md",
     "Codex (GPT-6 Luna)": HERE / "models/codex-gpt-6-luna.md",
     "pi + Inkling 2 Small": HERE / "models/pi-inkling-2-small.md",
-    "pi + Nemotron 3 Ultra": HERE / "weak/he2025speed_nemotron.md",
+    "pi + Nemotron 3 Ultra": HERE / "summary_nemotron.md",
     "pi + Gemma 4 12B (local)": HERE / "models/pi-gemma-4-12b-local.md",
 }
 

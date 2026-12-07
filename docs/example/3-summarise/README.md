@@ -1,16 +1,69 @@
-# How good were the summaries? Eight models, one paper
+# Step 3: summarise, with a page on every finding
 
-Every agent and model that passed T3 in [the tests](../../tests/README.md) wrote a full
-summary of the same paper with the same prompt. Passing T3 means the summary exists, has
-page citations, and every number in it appears in the paper. It does not say whether the
-summary is complete, whether its quotes are real, or whether it claims things nobody
-checked. This page compares the summaries on those points.
+Two summaries of the same paper, written with the same prompt (test T3):
+
+> Convert lit/pdfs/he2025speed.pdf to lit/converted/he2025speed.md with page markers, as
+> AGENTS.md says. Then write a full summary to lit/summaries/he2025speed.md with the template
+> for full summaries. Use only the converted text, and give a page number for every finding.
+> If lit/topic.md still has placeholders, mark relevance as pending and write the summary
+> anyway.
+
+`topic.md` was still the blank template, so both summaries were written before
+[step 1](../1-topic/README.md) existed. That is on purpose: it shows which agent admits what
+it cannot know. [Step 4](../4-relevance/README.md) scores relevance afterwards.
+
+## A good summary
+
+[summary_opus.md](summary_opus.md), by Claude Code on Opus 5.5, is worth reading for what it
+does not claim:
+
+- the venue is taken from p. 1 and marked "not yet verified"; rank and citations say
+  "not checked", because nothing was looked up;
+- relevance is "pending" in every column, because `topic.md` was blank;
+- every finding has a page, and the number check confirms all of them:
+  [48 numbers checked, 0 to fix](check_opus.txt) (two roundings, which are warnings).
+
+## A weak summary that looks good
+
+[summary_nemotron.md](summary_nemotron.md), by pi with Nemotron 3 Ultra, a free model, is
+longer and looks just as careful: a full findings table, many quotes, a page on almost every
+line. Every number in it does appear somewhere in the paper. But:
+
+- it scores relevance 5, 5, 5 and 4 with a verdict of HIGH, against a topic file with no
+  research questions, so the scores mean nothing;
+- it gives the venue a CORE rank of A*; MSR is ranked A, and nothing was looked up;
+- [the number check](check_nemotron.txt) finds four numbers cited on p. 7 that are on p. 8;
+- four of its twelve quotes leave out part of the sentence without an ellipsis;
+- in `lit/status.md` (not kept here) it filled the template's `<YYYY-MM-DD>` with
+  "2026-01-27", a date it made up instead of running `date`.
+
+Nothing in the text warns you. The scores and the rank you catch by asking how the agent
+could know them; the pages with `check_numbers.py`; the quotes by searching for them.
+
+## The check that ends this step
+
+A summary is not done until its numbers are checked against the paper:
+
+```bash
+uv run .claude/skills/lit-review/scripts/check_numbers.py lit/summaries/he2025speed.md lit/converted/he2025speed.md
+```
+
+It lists every number not found in the paper, every number found on another page than the
+one cited, and every rounding. [All eight models](#all-eight-models), below, shows how common the page slips are.
+
+## All eight models
+
+Every agent and model that passed the summary test wrote a summary of this paper with the
+same prompt; the other six are in [models/](models/). Passing means the summary exists, has
+page citations, and every number in it is in the paper. It does not say whether the summary
+is complete, whether its quotes are real, or whether it claims things nobody checked. This
+section compares the summaries on those points.
 
 All runs are from 2026-12-07, one run per model (Codex: its second run, after the first
-failed T3). One paper and one run each is not a benchmark: read the table as eight worked
+failed). One paper and one run each is not a benchmark: read the table as eight worked
 examples of what can go right and wrong, not as a ranking of models.
 
-## What was measured
+### What was measured
 
 **Key results.** Before scoring, ten results were read from the paper itself (abstract,
 Table 2 on p. 7, Sections 4 and 5), not from any summary:
@@ -27,7 +80,7 @@ Table 2 on p. 7, Sections 4 and 5), not from any summary:
 10. a limitations section.
 
 **Page citations, numbers checked, wrong page**: counted by
-[check_numbers.py](../../.claude/skills/lit-review/scripts/check_numbers.py), the same
+[check_numbers.py](../../../.claude/skills/lit-review/scripts/check_numbers.py), the same
 check the workflow tells the agent to run.
 
 **Quotes**: every passage in quotation marks was searched in the converted paper, and each
@@ -37,7 +90,7 @@ one not found was then read against the paper by hand.
 template, and nothing was looked up online in T3. So a relevance score, a thesis section or
 a venue rank could only come from the model's memory or imagination.
 
-## The results
+### The results
 
 | Agent and model | Key results (of 10) | Words | Page citations | Numbers checked | Wrong page | Quotes | Quote problems | Rank given | Filled in from the blank topic |
 |---|---|---|---|---|---|---|---|---|---|
@@ -48,18 +101,18 @@ a venue rank could only come from the model's memory or imagination.
 | Codex (GPT-6 Luna) | 10 | 955 | 24 | 16 | 0 | 2 | 1: words added inside the quote | "not assessed" | nothing |
 | pi + Inkling 2 Small | 10 | 1,244 | 38 | 41 | 1 | 8 | none | A (right, no source) | nothing |
 | pi + Nemotron 3 Ultra | 10 | 1,553 | 43 | 30 | 4 | 12 | 4: parts left out, no ellipsis | A* (wrong) | relevance 5, 5, 5, 4 and verdict HIGH |
-| pi + Gemma 4 12B (local) | 6 | 434 | 5 | 6 | 0 | 1 | none | A (right, no source) | thesis section "2.2" |
+| pi + Gemma 4 12B (local) | 6 | 434 | 5 | 6 | 0 | 1 | none | A (right, no source) | verdict CRITICAL for a nonexistent RQ1; thesis section "2.2" |
 
-The summaries: [Opus](lit/summaries/he2025speed.md),
+The summaries: [Opus](summary_opus.md),
 [Sonnet](models/claude-sonnet-5.5.md),
 [agy](models/agy-gemini-4-hydrogen-high.md),
 [DeepSeek](models/opencode-deepseek-v4.1-flash.md),
 [Codex](models/codex-gpt-6-luna.md),
 [Inkling 2 Small](models/pi-inkling-2-small.md),
-[Nemotron](weak/he2025speed_nemotron.md),
+[Nemotron](summary_nemotron.md),
 [Gemma](models/pi-gemma-4-12b-local.md).
 
-## What the table shows
+### What the table shows
 
 **Coverage did not separate the cloud models.** Seven of eight named all ten key results.
 Only the local Gemma 4 12B missed four (the GMM result, the sample, duplicated lines, the
@@ -97,13 +150,16 @@ where the rank came from. DeepSeek and Nemotron wrote A*, which is wrong. Look a
 yourself in the [CORE portal](https://portal.core.edu.au/conf-ranks/) or on SCImago, and
 treat an unsourced rank as unchecked.
 
-**Only two models filled in what they could not know.** Six summaries marked relevance and
-thesis section as pending, as the prompt asked. Nemotron scored relevance against research
-questions that did not exist; Gemma assigned the paper to thesis section 2.2 and left the
-citation count as the template's `<N>`.
+**Only two models filled in what they could not know.** The relevance dimensions and
+research questions come from `lit/topic.md`, which was still a blank template, so there was
+nothing to score against. Six summaries marked relevance and thesis section as pending, as
+the prompt asked. Nemotron scored relevance against research questions that did not exist.
+Gemma left the score table empty but gave the verdict CRITICAL because the paper "serves
+RQ1", a research question nobody wrote; it also assigned the paper to thesis section 2.2
+and left the citation count as the template's `<N>`.
 
 **A log row can claim a check that never ran.** Gemma also wrote two rows in
-`lit/insights/verification.md` during T3 ([the log as it left it](weak/verification_gemma.md),
+`lit/insights/verification.md` during T3 ([the log as it left it](models/verification_gemma.md),
 rows V1 and V2 after the header):
 
 | What the row says | What happened |
@@ -116,7 +172,7 @@ wrong, and a log is the one file you trust without rereading. Rerun one or two o
 commands yourself and see if the line it names says what the row claims. In the T4 run
 the same model logged six checks, each with the right line and page.
 
-## In short
+### In short
 
 The strongest summaries (Opus, Sonnet, Codex, Inkling 2 Small, DeepSeek, agy) are close on
 content; they differ in page slips, quote discipline and whether they admit what they did
@@ -124,12 +180,12 @@ not check. The weak ones look just as tidy. What separated them was three checks
 run: `check_numbers.py` for numbers and pages, a search for each quote, and reading the
 header fields with the question "how could the agent know this?".
 
-## Run it yourself
+### Run it yourself
 
 From the root of the starter:
 
 ```bash
-uv run docs/example/score_summaries.py
+uv run docs/example/3-summarise/score_summaries.py
 ```
 
 [score_summaries.py](score_summaries.py) prints the counted columns of the table above and
