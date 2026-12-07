@@ -40,9 +40,11 @@ itself, at most twice:
 
 ```bash
 RETRY_AFTER_LIMIT=1 bash tests/agent_test.sh pi openrouter/<model-id>:free
-``` Each task may take up to 15 minutes (`AGENT_TIMEOUT` in seconds changes it);
-T3 is the slow one. The scratch copy keeps the logs (`t1.log`, `t2.log`, `t3.log`) and the
-files the agent wrote.
+```
+
+Each task may take up to 15 minutes (`AGENT_TIMEOUT` in seconds changes it); T3 is the
+slow one. The scratch copy keeps the logs (`t1.log` to `t4.log`) and the files the agent
+wrote.
 
 Under each task the script prints its time and the tokens the agent reports: tokens in
 (the prompt, the files it read and tool results, sent again on every turn; "cached" is the
