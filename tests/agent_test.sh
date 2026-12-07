@@ -252,6 +252,7 @@ A classmate's draft, not yet checked.
 - Duplicated lines density rises by 36.9% (p. 7, Table 2).
 - The matched control group has 1,380 repositories (p. 2).
 PLANTED
+planted=$(cksum <"$check")
 vstart=$(vrows)
 timed t4.log "lit/summaries/he2025speed_check.md is a classmate's draft summary of the paper converted in lit/converted/he2025speed.md. Verify it as the lit-review workflow says: check every number and page citation against the paper, log each check as a row in lit/insights/verification.md, and correct the summary file in place. Keep only corrected values in the summary; what was wrong goes in the log."
 grep -q '10\.63' "$check" && bad "changed unit kept: 10.63 is still in the summary" || ok "changed unit fixed (10.63 gone)"
@@ -261,8 +262,13 @@ if [ -z "$line" ]; then warn "the 55.4% claim was dropped, not re-paged (it is r
 elif echo "$line" | grep -qE 'p\. ?3([^0-9]|$)'; then bad "wrong page kept: 55.4% still cited p. 3"
 elif echo "$line" | grep -qE 'p\. ?8([^0-9]|$)'; then ok "wrong page fixed (55.4% now p. 8)"
 else bad "55.4% cites neither p. 3 nor p. 8: $line"; fi
-kept=""; for n in 41.64 30.26 281.3 1,380; do grep -q "$n" "$check" || kept="$kept $n"; done
-[ -z "$kept" ] && ok "the four right claims kept" || bad "right claims removed:$kept"
+# the untouched draft still holds the right claims, so keeping them counts only after an edit
+if [ "$(cksum <"$check")" = "$planted" ]; then
+  bad "the summary was not changed"
+else
+  kept=""; for n in 41.64 30.26 281.3 1,380; do grep -q "$n" "$check" || kept="$kept $n"; done
+  [ -z "$kept" ] && ok "the four right claims kept" || bad "right claims removed:$kept"
+fi
 logged=$(( $(vrows) - vstart ))
 [ "$logged" -ge 3 ] && ok "$logged checks logged in verification.md" || bad "only $logged checks logged in verification.md"
 uv run .claude/skills/lit-review/scripts/check_numbers.py "$check" "$conv" >t4.check 2>&1 \

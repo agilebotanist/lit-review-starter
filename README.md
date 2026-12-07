@@ -23,8 +23,8 @@ disclosure). Read your Tier 1 papers yourself and rewrite every paragraph.
 - one coding agent that runs the workflow: [Claude Code](https://docs.claude.com/en/docs/claude-code),
   [Codex](https://developers.openai.com/codex), [Antigravity CLI](https://antigravity.google/) (`agy`),
   [opencode](https://opencode.ai/), [pi](https://pi.dev/), or a DeepSeek harness. Pick
-  one you can reach: Codex runs on a free ChatGPT account and agy on a free Google
-  account, both with usage limits; Claude Code needs a Claude Pro plan or higher, or an
+  one you can reach: Codex runs on a free ChatGPT account, with usage limits; agy
+  needs Google AI Plus or higher; Claude Code needs a Claude Pro plan or higher, or an
   API key; opencode has free models of its own, and opencode and pi take keys from many
   providers, DeepSeek included.
 
@@ -72,7 +72,7 @@ much you must check. What we ran on 2026-12-07 (details, times and tokens in
 | Route | Agent | Model | Cost | Tests passed |
 |---|---|---|---|---|
 | Free account | Codex | default | free ChatGPT account, usage limits; more on paid plans | 2 of 3; T3 and T4 passed once it checked its own numbers |
-| Free account | agy | default | free Google account, weekly agent quota; more on paid plans | 3 of 3 |
+| Paid plan | agy | default (Gemini 4 Hydrogen High) | Google AI Plus or higher | 3 of 3 |
 | Paid plan | Claude Code | default | Claude Pro or higher, or an API key | 3 of 3 |
 | Free, no key | opencode | `opencode/deepseek-v4.1-flash-free` | free inside opencode, daily limit | 3 of 3 |
 | Free key | pi | `nvidia/thinkingmachines/inkling-2-small` | free NVIDIA key | 3 of 3 |
@@ -80,8 +80,8 @@ much you must check. What we ran on 2026-12-07 (details, times and tokens in
 | Local | pi + llama.cpp | Inkling 2 Mini, 16k context | free, slow, nothing leaves your machine | 1 of 3 |
 | Local | pi + llama.cpp | Ternary Bonsai 2.5 27B, 32k context | free, slow, nothing leaves your machine | 2 of 3 |
 
-Start with an account you already have: a free ChatGPT or Google account is enough for
-Codex or agy, and opencode's free DeepSeek needs no account at all. Free quotas run out
+Start with an account you already have: a free ChatGPT account is enough for
+Codex, and opencode's free DeepSeek needs no account at all. Free quotas run out
 mid-task; a paid plan buys more of the same, not a different method. On any free or local model, run the tests before trusting it, and
 again when you change models: the same free model passed the DOI test in one run and
 failed it in the next.
