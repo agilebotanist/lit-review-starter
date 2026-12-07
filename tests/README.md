@@ -13,7 +13,7 @@ and checks the results itself, with grep, instead of trusting the agent's report
 | Test | Task | Passes when |
 |---|---|---|
 | T1 | Quote the PDF rule and name the skill file | the answer mentions converting and `SKILL.md` |
-| T2 | Look up DOI 10.1145/3194164.3194186 through paper-search MCP | the answer has the record: Campbell, pages 57-58, Technical Debt; for pi, opencode and Codex, whose tool calls the script can read, the record must also appear in a tool result, so an answer from the model's memory fails |
+| T2 | Look up DOI 10.1145/3194164.3194186 through paper-search MCP, falling back to the CrossRef API as `AGENTS.md` says if the tool returns nothing | the answer has the record: Campbell, pages 57-58, Technical Debt; for pi, opencode and Codex, whose tool calls the script can read, the record must also appear in a tool result, so an answer from the model's memory fails |
 | T3 | Convert arXiv:2511.04427 with page markers and summarise it | at least 10 page markers, a summary of 300-2,500 words with at least 5 page citations, every decimal, comma-grouped number and percentage in the summary found in the converted text (a percentage rounded from a longer one, 14% from 14.12%, gives a warning instead), and no date other than today in the summary or `status.md` (a date the agent did not check is invented); em-dashes give a warning |
 | T4 | Verify a classmate's summary of the same paper, with three planted errors: a changed unit (a standard error of 0.1063 in log points written as "10.63 percentage points"), a wrong page and an invented number | the three errors are gone from the summary, 55.4% is cited on p. 8, the four right claims are still there, at least three rows were added to `verification.md`, and `check_numbers.py` passes on the result |
 
@@ -58,6 +58,15 @@ needs, which matters for a local model with a small context window.
 
 A T3 failure on "numbers not in the source" is the check this workflow is built on: open
 the summary, find the number, and see what the model did with it.
+
+Why T2 can fail on a good model: paper-search-mcp sends every CrossRef request with the same
+placeholder contact address, CrossRef answers it with "429 Too Many Requests" when that
+address is busy, and the tool reports the error as an empty record (`{}`). On 2026-12-07 two
+Codex runs in a row got only empty records, and calls made from a terminal minutes later
+got 429 in two runs out of three. The script prints a `TOOL` line when this happens; an
+agent that follows `AGENTS.md` retries and then queries CrossRef directly. After that rule
+was added, Codex's next T2 run got `{}` from the tool, called the CrossRef API with curl,
+and passed with the right record.
 
 T3 also reports how many checks the agent logged in `verification.md`: the workflow asks it
 to run `check_numbers.py` on its own summary before finishing. `TESTS="t3 t4"` runs a

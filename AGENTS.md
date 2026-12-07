@@ -23,8 +23,10 @@ path.
   fix or justify every number it flags, and log each in `lit/insights/verification.md`.
 - No BibTeX entry without checking it through paper-search MCP (`search_crossref` or
   `get_crossref_paper_by_doi`). Without MCP, query CrossRef directly:
-  `curl -s https://api.crossref.org/works/<DOI>`. An empty answer from the MCP tool is
-  usually a passing hiccup: retry once, then use that curl call. Never copy metadata from a
+  `curl -s https://api.crossref.org/works/<DOI>`. An empty answer (`{}`) from the MCP tool usually
+  means CrossRef refused it with a rate limit (429): the tool shares one contact address
+  with all its users and reports the error as "not found". Wait a few seconds and retry
+  once, then use that curl call. An empty answer is never evidence that a paper does not exist. Never copy metadata from a
   PDF title page, and never report a record no tool returned.
 - No insight claim reaches the thesis without a row in `lit/insights/verification.md`.
   Check by grep and DOI lookup first; ask another model only for what grep cannot settle.

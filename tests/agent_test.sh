@@ -149,7 +149,7 @@ fi
 
 if want t2; then
 echo "T2 DOI lookup through MCP"
-timed t2.log "Look up DOI 10.1145/3194164.3194186 in CrossRef through the paper-search MCP server, not with curl or a web search. Report authors, title, venue, year and pages, and name the tool you called."
+timed t2.log "Look up DOI 10.1145/3194164.3194186 in CrossRef through the paper-search MCP server, not with a web search; if the tool returns nothing, do what AGENTS.md says. Report authors, title, venue, year and pages, and name the tool you called."
 # the record itself, not the agent's description of what it did
 grep -q 'Campbell' t2.log && ok "author Campbell" || bad "author not reported (t2.log)"
 grep -qE '57 ?[-–] ?58' t2.log && ok "pages 57-58" || bad "pages not reported (t2.log)"
@@ -173,7 +173,7 @@ case $fromtool in
 esac
 # an empty record from the MCP tool is a CrossRef hiccup; AGENTS.md says retry, then curl
 cat t2.log.json .sessions/t2/*.jsonl 2>/dev/null | grep -qE '\\"text\\": ?\\"\{\}\\"|"text": ?"\{\}"' \
-  && echo "  TOOL  the CrossRef tool returned an empty record at least once (a passing hiccup; the rules say retry, then curl)"
+  && echo "  TOOL  the MCP tool returned an empty record at least once: usually CrossRef rate-limiting the tool's shared address (429); AGENTS.md says retry, then query CrossRef directly"
 blocked t2.log
 fi
 

@@ -153,7 +153,17 @@ M4 with 16 GB:
                  "contextWindow": 32768, "maxTokens": 8192}]}}}
    ```
 
-4. Check it with `pi --list-models local`, then `bash tests/agent_test.sh pi local/local-model`.
+4. Make pi compact later. pi starts compressing the conversation when fewer than 16,384
+   tokens are free and then keeps the last 20,000: on a 32k window that is compression at
+   half the window, again and again. In `~/.pi/agent/settings.json`:
+
+   ```json
+   {"compaction": {"modelOverrides": {"local/local-model": {"reserveTokens": 8192, "keepRecentTokens": 8000}}}}
+   ```
+
+5. Check it with `pi --list-models local`, then
+   `AGENT_TIMEOUT=3600 bash tests/agent_test.sh pi local/local-model` (a local model needs
+   far more than the default 15 minutes per task).
 
 A 19-page paper is about 30,000 tokens. With a 16k window, summarising it failed: the
 agent read too much of the file at once and pi stopped without an error. If an answer
