@@ -36,7 +36,7 @@ and $1.58 to $2.91 a paper at API prices. Borg et al. is 77 pages; the agent rea
 pieces and kept notes in a file, as `AGENTS.md` says. Every number in the three summaries
 is on the page it cites.
 
-Then six agents and models ran the synthesis prompt on the same files, each in its own copy:
+Then seven agents and models ran the synthesis prompt on the same files, each in its own copy:
 
 | Agent and model | Insight | Verification log | Time | Turns | Tokens in (cached) / out | Cost |
 |---|---|---|---|---|---|---|
@@ -46,6 +46,7 @@ Then six agents and models ran the synthesis prompt on the same files, each in i
 | pi + Inkling 2 Small (OpenRouter) | [insight_inkling2small.md](insight_inkling2small.md) | [verification_inkling2small.md](verification_inkling2small.md) | 1 min | 26 | 1,006k (945k) / 13k | $0.04 |
 | pi + DeepSeek V4.1 Flash (OpenRouter) | [insight_deepseek.md](insight_deepseek.md) | [verification_deepseek.md](verification_deepseek.md) | 3 min | 32 | 1,935k (1,865k) / 30k | $0.05 |
 | pi + GLM 5.3 Flash (OpenRouter) | [insight_glm.md](insight_glm.md) | [verification_glm.md](verification_glm.md) | 2 min | 15 | 452k (400k) / 17k | $0.02 |
+| pi + Hy4 Flash (OpenRouter) | [insight_hy4.md](insight_hy4.md) | [verification_hy4.md](verification_hy4.md) | 10 min | 41 | 2,475k (2,385k) / 26k | $0.02 |
 
 The files are kept as the agents wrote them. In each log, rows V1 to V38 were written while
 the summaries were made; the synthesis rows start at V39.
@@ -62,50 +63,57 @@ verified anything.
 
 ## What the checks can count
 
-[score_insights.py](score_insights.py) looks up every number in the paper the line cites,
-on the page it cites:
+[check_insight.py](../../../.claude/skills/lit-review/scripts/check_insight.py), the
+skill's check for an insight, reads each sentence and table row as a claim. It looks up
+every number in the paper the claim names, on the page it cites, and flags claims with a
+number or quote but no page, one-paper consensus rows, and insights where fewer than half
+of the claims give a page:
 
-| Insight | Words | Page citations | Numbers | Not in the paper the line cites | Wrong page | Log rows | Em-dashes |
-|---|---|---|---|---|---|---|---|
-| Opus | 1,866 | 46 | 37 | 0 | 0 | 37 | 0 |
-| agy | 1,835 | 23 | 74 | 0 | 0 | 17 | 0 |
-| Codex | 775 | 0 | 1 | 0 | 0 | 9 | 1 |
-| Inkling 2 Small | 1,339 | 1 | 23 | 1 | 0 | 19 | 1 |
-| DeepSeek V4.1 Flash | 1,073 | 18 | 10 | 0 | 0 | 26 | 0 |
-| GLM 5.3 Flash | 1,639 | 0 | 37 | 0 | 0 | 19 | 1 |
+| Insight | Words | Claims that name a paper and give a page | Numbers not in the paper / on a wrong page | Other flags | Log rows |
+|---|---|---|---|---|---|
+| Opus | 1,866 | 25 of 37 | 0 / 0 | none | 37 |
+| Hy4 Flash | 1,363 | 19 of 29 | 0 / 0 | 2 claims with numbers but no page, in the draft paragraph | 35 |
+| agy | 1,835 | 10 of 32 | 0 / 1 | 5 claims with numbers but no page | 17 |
+| DeepSeek V4.1 Flash | 1,073 | 5 of 18 | 0 / 0 | 3 without a page; 2 with numbers that name no paper | 26 |
+| Inkling 2 Small | 1,339 | 1 of 31 | 1 / 0 | 9 without a page; 2 one-paper consensus rows | 19 |
+| GLM 5.3 Flash | 1,639 | 0 of 32 | 0 / 0 | 15 without a page | 19 |
+| Codex | 775 | 0 of 17 | 0 / 0 | almost no numbers to check | 9 |
 
-Every number in every insight is in the papers, and every key is in `references.bib`. The
-one flag is Inkling's d = 0.66: right, but on a line that names He et al., while the number
-is Borg's. The page counts are the real difference. Codex and GLM cite no page at all and
-Inkling one, so their draft paragraphs cannot be checked against the papers without
-redoing the work; DeepSeek cites pages in its summary but names no paper on those lines.
-Codex gives almost no numbers either: nothing in it is wrong, and little in it can be
-checked. The em-dashes came from the insight template's own heading, since fixed.
+Every number in every insight is in the papers, and every key is in `references.bib`.
+Inkling's one flag is d = 0.66: right, but in a sentence that names He et al., while the
+number is Borg's; agy cites p. 10 for the 507,044 functions, which are on p. 7. The pages
+are the real difference. Codex and GLM cite no page at all and Inkling one, so their draft
+paragraphs cannot be checked against the papers without redoing the work. Codex gives
+almost no numbers either: nothing in it is wrong, and little in it can be checked.
+
+Here the converted text of two papers is not in the repository, so
+[score_insights.py](score_insights.py) runs the same number check over this folder and
+counts what it cannot check. On your own `lit/`, run `check_insight.py` on the insight.
 
 ## What the checks cannot count
 
 An insight can have every number right and still miss what the papers mean together. We
 read the four papers for ten points a careful reader should reach, checked each against the
-paper, and looked for each one in the six insights.
+paper, and looked for each one in the seven insights.
 
-| # | Point | Where | Opus | agy | Codex | Inkling 2 Small | DeepSeek | GLM |
-|---|---|---|---|---|---|---|---|---|
-| 1 | The papers disagree about complexity mostly because they measure at different levels: generated functions are simpler, real repositories grow more complex | all four | yes | yes | yes | yes | yes | yes |
-| 2 | In He et al., codebase size absorbs most of the rise; with size controlled, Cursor still adds about 9% complexity | He, p. 8 | yes | half: the 9%, read as an inconsistency | no | no | no | half: the 9%, without the reason |
-| 3 | He et al.'s quality effects lose significance under the Callaway and Sant'Anna estimator (−10.49% and −3.80%) | He, p. 16 | yes | yes | yes, without the numbers | yes | yes, without the numbers | yes |
-| 4 | Borg et al.'s "more code with AI" holds for the mean only (642.74 against 216.41 added lines); the median is lower with AI (123 against 166) | Borg, p. 31 | yes | **overstated**: "nearly three times as many lines" | **overstated**: "substantially more code volume" | **overstated**: "added far more code" | not used | **overstated**: "three times as many added lines" |
-| 5 | He et al. give 25.1% and 25% for complexity in their discussion, against +41.64% in their own Table 2 | He, pp. 7, 10, 11 | yes | yes | no | no | no | half: "an internally inconsistent figure", not which |
-| 6 | "Complexity" is two metrics: He et al. measure SonarQube cognitive complexity, Cotroneo et al. cyclomatic | He, p. 5; Cotroneo, pp. 10-11 | half | half | no | half | half | half |
-| 7 | Borg et al.'s null result rules out large effects only: 80% power at d ≈ 0.66 | Borg, p. 19 | yes | yes | no: "no clear downstream difference" | yes | yes | yes |
-| 8 | Santa Molison et al.'s human baseline is competition code "prepared to be correct in the first place" | Santa Molison, p. 9 | no | no | no | yes | no | no |
-| 9 | None of the four measures Halstead effort or the Maintainability Index | all four | yes | yes | no | yes | yes | yes |
-| 10 | A cohort comparison cannot estimate a causal adoption effect, so He et al.'s design does not transfer | the thesis | yes | half: "an observational proxy" | yes | no | yes | no |
-| | Points reached (half counts half) | | 8.5 | 6.5 | 3 | 5.5 | 5.5 | 5.5 |
-| | Statements the papers do not support | | 0 | 3 | 2 | 1 | 1 | 1 |
+| # | Point | Where | Opus | agy | Codex | Inkling 2 Small | DeepSeek | GLM | Hy4 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | The papers disagree about complexity mostly because they measure at different levels: generated functions are simpler, real repositories grow more complex | all four | yes | yes | yes | yes | yes | yes | yes |
+| 2 | In He et al., codebase size absorbs most of the rise; with size controlled, Cursor still adds about 9% complexity | He, p. 8 | yes | half: the 9%, read as an inconsistency | no | no | no | half: the 9%, without the reason | half: reads the rise as volume, without the 9% |
+| 3 | He et al.'s quality effects lose significance under the Callaway and Sant'Anna estimator (−10.49% and −3.80%) | He, p. 16 | yes | yes | yes, without the numbers | yes | yes, without the numbers | yes | yes |
+| 4 | Borg et al.'s "more code with AI" holds for the mean only (642.74 against 216.41 added lines); the median is lower with AI (123 against 166) | Borg, p. 31 | yes | **overstated**: "nearly three times as many lines" | **overstated**: "substantially more code volume" | **overstated**: "added far more code" | not used | **overstated**: "three times as many added lines" | **overstated**: "AI assistance increases the amount of code produced" |
+| 5 | He et al. give 25.1% and 25% for complexity in their discussion, against +41.64% in their own Table 2 | He, pp. 7, 10, 11 | yes | yes | no | no | no | half: "an internally inconsistent figure", not which | no |
+| 6 | "Complexity" is two metrics: He et al. measure SonarQube cognitive complexity, Cotroneo et al. cyclomatic | He, p. 5; Cotroneo, pp. 10-11 | half | half | no | half | half | half | half |
+| 7 | Borg et al.'s null result rules out large effects only: 80% power at d ≈ 0.66 | Borg, p. 19 | yes | yes | no: "no clear downstream difference" | yes | yes | yes | yes |
+| 8 | Santa Molison et al.'s human baseline is competition code "prepared to be correct in the first place" | Santa Molison, p. 9 | no | no | no | yes | no | no | no |
+| 9 | None of the four measures Halstead effort or the Maintainability Index | all four | yes | yes | no | yes | yes | yes | yes |
+| 10 | A cohort comparison cannot estimate a causal adoption effect, so He et al.'s design does not transfer | the thesis | yes | half: "an observational proxy" | yes | no | yes | no | no |
+| | Points reached (half counts half) | | 8.5 | 6.5 | 3 | 5.5 | 5.5 | 5.5 | 5 |
+| | Statements the papers do not support | | 0 | 3 | 2 | 1 | 1 | 1 | 1 |
 
 On point 4, Borg et al. themselves put the extra code down to "a handful of AI-assisted
 Task 1 participants" (p. 55): four added more than 2,000 lines each (p. 29), which lifts the
-mean while the median falls. Four of the six insights took the mean as the finding.
+mean while the median falls. Five of the seven insights took the mean as the finding.
 
 "Half" on point 6 means the insight names both metrics correctly, but none says that the two
 numbers therefore cannot be compared. That was the point a student reviewer of our own
@@ -121,7 +129,8 @@ Each route also found something of its own. Inkling found the competition baseli
 8); GLM that two of Cotroneo et al.'s three models produce more defective Python samples
 than humans (60.96% and 62.48% against 55.47%); DeepSeek and Codex's first run that Borg et al.'s
 first phase is observational; Codex that the four papers measure distinct outcomes (structure,
-defects, code smells, maintainability), as a finding of its own. Opus labelled its own
+defects, code smells, maintainability), as a finding of its own; Hy4 that Cotroneo et al.'s
+AI functions were generated in isolation from a docstring and signature (p. 6). Opus labelled its own
 cross-paper reading as an inference that no single paper tests, and logged it as one (V74),
 rather than presenting it as a finding.
 

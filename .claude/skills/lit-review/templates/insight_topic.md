@@ -3,6 +3,7 @@
 **Papers:** <N> | **Updated:** <YYYY-MM-DD>
 
 Needs at least three papers. Fewer than that is a summary, not a synthesis.
+Every claim names its paper and page: `key` (p. N). Check with `check_insight.py`.
 
 ## Summary
 

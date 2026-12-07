@@ -46,6 +46,8 @@ uv run .claude/skills/lit-review/scripts/check_numbers.py lit/summaries/<key>.md
 grep -n "41.6" lit/converted/*.md                      # is the number really in the paper?
 grep -n "<!-- page\|41.6" lit/converted/he2025*.md | grep -B1 41.6   # on which page?
 grep -c "McCabe" lit/converted/*sjoberg2023*.md         # 0: the claim is not in the source
+uv run .claude/skills/lit-review/scripts/check_insight.py lit/insights/2.2_*.md
+                                                       # an insight: pages, numbers, keys, consensus
 grep -ohE '`[a-z]+[0-9]{4}[a-z]+`' lit/insights/2.2_*.md | sort -u   # keys an insight uses
 ls lit/summaries/                                       # does each key have a summary?
 ```

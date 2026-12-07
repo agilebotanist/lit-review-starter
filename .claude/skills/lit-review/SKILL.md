@@ -190,6 +190,11 @@ needs at least three papers, and states: consensus with the papers supporting it
 contradictions with the thesis's chosen position, gaps relevant to the research questions,
 and what to adopt, adapt or avoid.
 
+Every claim names its paper and page, as in a summary: `key` (p. N). The draft paragraph
+too: a claim without a page cannot be checked, and the student who rewrites the paragraph
+has to find every source again. A consensus needs at least two papers that say it; one
+paper is a finding, not a consensus.
+
 The insight file ends with a draft paragraph for the chapter. That paragraph is the point
 of the whole pipeline.
 
@@ -200,12 +205,28 @@ quote, every "X shows Y") and log each one in `insights/verification.md`, create
 `templates/verification.md`. Three layers,
 cheapest and most deterministic first:
 
-1. **Deterministic.** `grep` the quote or number in `converted/`; resolve the DOI with
-   `get_crossref_paper_by_doi` or `search_crossref` and compare the authors; confirm every
-   key in the insight has a file in `summaries/`. Record file and line.
-2. **A different LLM**, from another vendor, given the claim and the source passage, for
-   what grep cannot settle: paraphrase drift, a number computed from a table, overreach.
-   It flags; it does not certify.
+1. **Deterministic.** Run
+   `uv run .claude/skills/lit-review/scripts/check_insight.py lit/insights/<file>.md`: it
+   flags claims without a page, numbers not in the paper the claim names or not on its
+   page, one-paper consensus rows, and keys missing from `references.bib`, `summaries/` or
+   `converted/`. Fix or justify each flag. `grep` every quote in `converted/`; resolve the
+   DOI with `get_crossref_paper_by_doi` or `search_crossref` and compare the authors.
+   Record file and line.
+2. **A different LLM**, from another vendor, for what grep cannot settle. Give it the
+   insight, the summaries and the converted papers, and ask it to list problems only, with
+   file and page, for every comparison, every "more" or "less" and every description of a
+   study's design:
+   - Same thing? Do the compared results measure the same metric, at the same level
+     (function, file, repository), on the same kind of code?
+   - Mean, median or a few cases? Is a "more" a mean that a few cases drive?
+   - Design? Randomised experiment, observational study or phase, or benchmark, and does
+     the insight call it what it is?
+   - Robust? Does the result hold across the paper's estimators or models, and does the
+     paper give other figures for it?
+   - Supported? Does each consensus rest on two papers that really say it?
+   It flags; it does not certify. Log each flag and what was done about it.
+   Synthesis is where the models we tested differed most: every number was right in all
+   of them, the reasoning was not (`docs/example/5-synthesise/` in the starter).
 3. **The student** judges whether the source supports the argument, and signs off.
 
 One line per claim, one fact per line: id, claim, source key, result (grep: verbatim / partial / not found; DOI: match / mismatch),
