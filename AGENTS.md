@@ -12,7 +12,13 @@ path.
 - Never read a PDF directly. Convert it first, with page markers, then read the Markdown:
   `uv run .claude/skills/lit-review/scripts/convert_pdf.py lit/pdfs/<file>.pdf`
   (writes `lit/converted/<file>.md` with `<!-- page N -->` before each page).
-- Every finding and quote in a summary carries a page number.
+- Read a converted paper a few pages at a time, never the whole file in one read:
+  `grep -n '<!-- page' lit/converted/<file>.md` gives the line where each page starts;
+  read about three pages per step and note findings with their pages as you go. A whole
+  paper (20,000 to 40,000 tokens) can overflow a small model's context window.
+- Every finding and quote in a summary carries a page number. Before a summary is done,
+  run `uv run .claude/skills/lit-review/scripts/check_numbers.py lit/summaries/<key>.md lit/converted/<file>.md`,
+  fix or justify every number it flags, and log each in `lit/insights/verification.md`.
 - No BibTeX entry without checking it through paper-search MCP (`search_crossref` or
   `get_crossref_paper_by_doi`). Without MCP, query CrossRef directly:
   `curl -s https://api.crossref.org/works/<DOI>`. Never copy metadata from a PDF title page.

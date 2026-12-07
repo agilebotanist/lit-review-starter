@@ -9,6 +9,13 @@ your thesis. Every step leaves a file you can open, search and check:
 | the full paper | a one-page summary in `lit/summaries/` | page numbers on every finding |
 | all the summaries | one insight per chapter section in `lit/insights/` | a row per claim in `verification.md` |
 
+## Your responsibility
+
+You are responsible for every claim and every reference in your thesis, whatever wrote the
+first draft. Conferences and publishers require a declaration of AI use (IEEE: in the
+acknowledgments, naming the system, the sections and the level of use; ACM: full
+disclosure). Read your Tier 1 papers yourself and rewrite every paragraph.
+
 ## What you need
 
 - [Node.js](https://nodejs.org/) 18 or later, for the PDF converter (anydoc)
@@ -16,9 +23,10 @@ your thesis. Every step leaves a file you can open, search and check:
 - one coding agent that runs the workflow: [Claude Code](https://docs.claude.com/en/docs/claude-code),
   [Codex](https://developers.openai.com/codex), [Antigravity CLI](https://antigravity.google/) (`agy`),
   [opencode](https://opencode.ai/), [pi](https://pi.dev/), or a DeepSeek harness. Pick
-  one whose model you can pay for and reach: Claude Code needs a Claude plan or API key,
-  Codex a ChatGPT plan or OpenAI key; opencode and pi take keys from many providers,
-  DeepSeek included.
+  one you can reach: Codex runs on a free ChatGPT account and agy on a free Google
+  account, both with usage limits; Claude Code needs a Claude Pro plan or higher, or an
+  API key; opencode has free models of its own, and opencode and pi take keys from many
+  providers, DeepSeek included.
 
 No budget? Three free routes, all rate-limited and all liable to change:
 
@@ -52,9 +60,10 @@ What the starter gives you:
 | Workflow | `.claude/skills/lit-review/SKILL.md` | the phases, from inventory to a drafted section, and the files each one writes |
 | Templates | `.claude/skills/lit-review/templates/` | summaries (full, partial, skim), insight, verification, status, snowball and download formats, usable by hand too |
 | Converter | `.claude/skills/lit-review/scripts/convert_pdf.py` | PDF to Markdown with `<!-- page N -->` markers, through anydoc |
+| Number check | `.claude/skills/lit-review/scripts/check_numbers.py` | every number in a summary against the paper: not found, wrong page, or rounded |
 | Paper search | `.mcp.json` (paper-search MCP) | CrossRef, Semantic Scholar, arXiv and other lookups from inside the agent |
 | Workspace | `lit/`, `work/` | `topic.md`, `status.md`, `references.bib`, and folders for PDFs, converted text, summaries and insights |
-| Tests | `tests/` | `check_setup.sh` (no model) and `agent_test.sh` (three real tasks, checked by grep) |
+| Tests | `tests/` | `check_setup.sh` (no model) and `agent_test.sh` (four real tasks, checked by grep) |
 
 Which agent and model: the workflow is the same in all of them; the model decides how
 much you must check. What we ran on 2026-12-07 (details, times and tokens in
@@ -62,16 +71,17 @@ much you must check. What we ran on 2026-12-07 (details, times and tokens in
 
 | Route | Agent | Model | Cost | Tests passed |
 |---|---|---|---|---|
-| Subscription | Claude Code | default | Claude plan or API key | 3 of 3 |
-| Subscription | agy | default | Google account | 3 of 3 |
-| Subscription | Codex | default | ChatGPT plan or OpenAI key | not tested |
+| Free account | Codex | default | free ChatGPT account, usage limits; more on paid plans | 2 of 3 |
+| Free account | agy | default | free Google account, weekly agent quota; more on paid plans | 3 of 3 |
+| Paid plan | Claude Code | default | Claude Pro or higher, or an API key | 3 of 3 |
 | Free, no key | opencode | `opencode/deepseek-v4.1-flash-free` | free inside opencode, daily limit | 3 of 3 |
 | Free key | pi | `nvidia/thinkingmachines/inkling-2-small` | free NVIDIA key | 3 of 3 |
 | Free key | pi | `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` | free OpenRouter account | 1 of 3 |
 | Local | pi + llama.cpp | Inkling 2 Mini, 16k context | free, slow, nothing leaves your machine | 1 of 3 |
 
-Start with what you already pay for. With nothing to pay for, opencode's free DeepSeek is
-the simplest start. On any free or local model, run the tests before trusting it, and
+Start with an account you already have: a free ChatGPT or Google account is enough for
+Codex or agy, and opencode's free DeepSeek needs no account at all. Free quotas run out
+mid-task; a paid plan buys more of the same, not a different method. On any free or local model, run the tests before trusting it, and
 again when you change models: the same free model passed the DOI test in one run and
 failed it in the next.
 
@@ -154,11 +164,12 @@ Before the first real task, and again after copying the files into your thesis r
 
 ```bash
 bash tests/check_setup.sh                 # no model needed: tools, files, paper-search MCP
-bash tests/agent_test.sh <agent> [model]  # three real tasks with your agent, checked by grep
+bash tests/agent_test.sh <agent> [model]  # four real tasks with your agent, checked by grep
 ```
 
 `agent_test.sh` asks your agent to quote the rules, look up a DOI through paper-search MCP,
-and convert and summarise an open arXiv paper. It then checks the answers and files itself:
+convert and summarise an open arXiv paper, and verify a summary with three planted errors.
+It then checks the answers and files itself:
 the CrossRef record, page markers, page citations, every number in the summary against the
 paper, and dates the agent could not have checked. `TESTS="t1 t2"` gives a quick run
 without the summary. Run it from a plain terminal. Details and the results for the agents
@@ -208,6 +219,8 @@ CrossRef or Google Scholar. After fixing a mismatch, check again every claim tha
 ## Check it yourself
 
 ```bash
+uv run .claude/skills/lit-review/scripts/check_numbers.py lit/summaries/<key>.md lit/converted/<file>.md
+                                                       # every number: in the paper? on the cited page?
 grep -n "41.6" lit/converted/*.md                      # is the number really in the paper?
 grep -n "<!-- page\|41.6" lit/converted/he2025*.md | grep -B1 41.6   # on which page?
 grep -c "McCabe" lit/converted/*sjoberg2023*.md         # 0: the claim is not in the source
@@ -223,10 +236,3 @@ paste the DOI into <https://doi.org> and compare the authors.
 The method does not depend on any agent. The templates are in
 `.claude/skills/lit-review/templates/`: fill them by hand or with any chat model, keep the
 same files, and run the same checks.
-
-## Your responsibility
-
-You are responsible for every claim and every reference in your thesis, whatever wrote the
-first draft. Conferences and publishers require a declaration of AI use (IEEE: in the
-acknowledgments, naming the system, the sections and the level of use; ACM: full
-disclosure). Read your Tier 1 papers yourself and rewrite every paragraph.

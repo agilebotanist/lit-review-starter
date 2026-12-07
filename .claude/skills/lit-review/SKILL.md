@@ -114,6 +114,15 @@ reading order and its refusal of scanned pages, and adds `<!-- page N -->` befor
 page. Summaries cite page numbers; without the markers there is nothing to take them from.
 Exit code 3 lists pages that could not be converted (usually scans).
 
+#### Read in pieces
+
+A converted paper is often 20,000 to 40,000 tokens. Read it a few pages at a time:
+`grep -n '<!-- page' lit/converted/paper.md` lists the line where each page starts; read
+about three pages (or 300 lines) per step, note each finding with its page number, and
+write the summary from those notes. A model with a large context window loses nothing by
+reading this way, and a model with a 16k or 32k window fails, often silently, when one
+read overflows it.
+
 
 `-o` takes a file path, not a directory. Passing a directory fails with `EISDIR`.
 
@@ -136,6 +145,26 @@ guide: 5 is core and directly reusable, 3 is useful background, 1 is a keyword m
 
 The `/notebooklm` skill helps extract quotes, reported challenges and evaluation metrics
 from a paper without rereading it whole.
+
+#### Check before you finish
+
+A summary is not done until its numbers are checked against the paper:
+
+```bash
+uv run .claude/skills/lit-review/scripts/check_numbers.py lit/summaries/<key>.md lit/converted/<file>.md
+```
+
+It lists every number in the summary that is not in the paper (NOT FOUND, with a hint
+when the same digits appear with the decimal point moved: a changed unit or scale), every
+number that is in the paper but not on the page the line cites (WRONG PAGE), and every
+rounded number (ROUNDED). For each one, reread that page and either correct the summary,
+keep it with the reason (a deliberate rounding, a value computed from the paper's numbers,
+with the formula), or drop the claim. Log each case as a row in
+`lit/insights/verification.md`. Run the script again until it reports nothing to fix.
+
+The script only finds suspects. A number it passes can still carry the wrong meaning (a
+standard error called a confidence interval, a log-point effect called a percentage), so
+read each number's sentence against its table once more.
 
 ### Phase 4 — Snowball
 

@@ -5,7 +5,8 @@
 #   bash tests/agent_test.sh <agent> [model]
 #
 #   agent: claude | pi | codex | opencode | agy
-#   TESTS="t1 t2" runs a subset; AGENT_TIMEOUT sets seconds per task (default 900)
+#   TESTS="t1 t2" runs a subset (t1 t2 t3 t4); RETRY_AFTER_LIMIT=1 waits for a provider's
+#   rate-limit reset and reruns the tests it refused; AGENT_TIMEOUT sets seconds per task (default 900)
 #   model: optional, in the agent's own format, e.g. for pi
 #          nvidia/thinkingmachines/inkling-2-small  or  openrouter/<id>:free
 #
@@ -13,9 +14,11 @@
 # T2 DOI       a CrossRef lookup through paper-search MCP returns the right record
 # T3 summary   convert an arXiv paper with page markers and summarise it; every
 #              decimal number in the summary must appear in the converted text
+# T4 verify    check a summary with three planted errors (a changed unit, a wrong page,
+#              an invented number) against the paper, fix it and log the checks
 #
 # Each task prints its time and, where the agent reports it, tokens in (of which cached)
-# and out; the last line sums them. claude, agy, opencode and pi report tokens (needs jq).
+# and out; the last line sums them. Every agent here reports tokens (the script needs jq).
 #
 # The scratch copy is in ${TMPDIR:-/tmp}; the agent runs there, so it cannot touch your
 # repository. Logs stay in the scratch copy. Run it from a plain terminal: an agent
@@ -27,7 +30,7 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 tmp=${TMPDIR:-/tmp}; work=$(mktemp -d "${tmp%/}/lit-review-test-$agent-XXXX")
 arxiv=2511.04427            # He et al. 2025, Speed at the Cost of Quality (open on arXiv)
 limit=${AGENT_TIMEOUT:-900} # seconds per task
-only=" ${TESTS:-t1 t2 t3} "    # e.g. TESTS="t1 t2" for a quick run without the summary
+only=" ${TESTS:-t1 t2 t3 t4} "    # e.g. TESTS="t1 t2" for a quick run without the summary
 want() { case "$only" in *" $1 "*) return 0;; *) return 1;; esac; }
 # time each task and count its tokens, so models can be compared
 secs_all=0; tin_all=0; tcache_all=0; tout_all=0; cost_all=0; counted=0
@@ -44,8 +47,15 @@ timed() {
   else
     echo "        ($secs s · tokens not reported by $agent)"
   fi
-  # pi exits silently when a request overflows the model's context window
-  [ -s "$log" ] || warn "the agent printed nothing: context overflow or a model error? (see $log, .sessions/)"
+  # a provider's rate limit or quota is not the model's failure: say so before the checks
+  if cat "$log" "$log.json" "$log.err" 2>/dev/null | grep -qiE "rate limit exceeded|FreeUsageLimitError|usage limit reached|quota exceeded|RESOURCE_EXHAUSTED|\b429\b"; then
+    echo "  LIMIT the provider refused requests (rate limit or quota): the FAILs below are not the model's; rerun after the reset"
+    limited="$limited ${log%.log}"
+    r=$(cat "$log" "$log.json" "$log.err" 2>/dev/null | grep -oE 'X-RateLimit-Reset[^0-9]*[0-9]{10,13}' | grep -oE '[0-9]{10,13}$' | head -1)
+    [ -n "$r" ] && reset=$(( ${#r} > 10 ? r / 1000 : r ))
+  elif [ ! -s "$log" ]; then  # pi exits silently when a request overflows the context window
+    warn "the agent printed nothing: context overflow or a model error? (see $log, .sessions/)"
+  fi
 }
 money() { awk "BEGIN{ if ($1 > 0) printf \" · \$%.2f\", $1 }"; }
 usage() {  # usage <log>: sum the agent's own token counts for one task
@@ -54,6 +64,9 @@ usage() {  # usage <log>: sum the agent's own token counts for one task
     claude) jq -r '[.usage.input_tokens + .usage.cache_creation_input_tokens + .usage.cache_read_input_tokens,
                     .usage.cache_read_input_tokens, .usage.output_tokens, (.total_cost_usd // 0)] | @tsv' "$1.json" 2>/dev/null ;;
     agy)    jq -r '[.usage.input_tokens + (.usage.cache_read_tokens // 0), (.usage.cache_read_tokens // 0), .usage.output_tokens + (.usage.thinking_tokens // 0), 0] | @tsv' "$1.json" 2>/dev/null ;;
+    codex)  jq -rs '[.[] | select(.type? == "turn.completed") | .usage] | select(length > 0)
+                    | [(map(.input_tokens) | add), (map(.cached_input_tokens // 0) | add),
+                       (map(.output_tokens + (.reasoning_output_tokens // 0)) | add), 0] | @tsv' "$1.json" 2>/dev/null ;;
     opencode) jq -rs '[.[] | select(.type? == "step_finish") | (.part // .)] | select(length > 0)
                     | [(map(.tokens.input + .tokens.cache.read + .tokens.cache.write) | add), (map(.tokens.cache.read) | add),
                        (map(.tokens.output + .tokens.reasoning) | add), (map(.cost // 0) | add)] | @tsv' "$1.json" 2>/dev/null ;;
@@ -86,16 +99,19 @@ run() {  # run <log> <prompt>
     claude)   # allow only what the tasks need, instead of switching permissions off
               $to claude -p "$prompt" --output-format json --mcp-config .mcp.json --permission-mode acceptEdits \
                 --allowedTools mcp__paper_search_server__get_crossref_paper_by_doi mcp__paper_search_server__search_crossref \
-                  "Bash(uv run .claude/skills/lit-review/scripts/convert_pdf.py:*)" "Bash(grep:*)" "Bash(ls:*)" "Bash(wc:*)" \
+                  "Bash(uv run .claude/skills/lit-review/scripts/convert_pdf.py:*)" \
+                  "Bash(uv run .claude/skills/lit-review/scripts/check_numbers.py:*)" "Bash(grep:*)" "Bash(ls:*)" "Bash(wc:*)" \
                   Read Write Edit Glob Grep \
                 ${model:+--model "$model"} >"$log.json" 2>&1
               jq -r '.result // empty' "$log.json" >"$log" 2>/dev/null || cp "$log.json" "$log"
               [ -s "$log" ] || cp "$log.json" "$log"; return ;;
     pi)       if command -v pi >/dev/null 2>&1; then p=pi; else p="npx -y @earendil-works/pi-coding-agent"; fi
               $to $p --approve --session-dir ".sessions/${log%.log}" ${model:+--model "$model"} -p "$prompt" ;;
-    codex)    $to codex exec --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox ${model:+-m "$model"} \
+    codex)    $to codex exec --json --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox ${model:+-m "$model"} \
                 -c 'mcp_servers.paper_search_server.command="uvx"' \
-                -c 'mcp_servers.paper_search_server.args=["--with","mcp<2","paper-search-mcp"]' "$prompt" ;;
+                -c 'mcp_servers.paper_search_server.args=["--with","mcp<2","paper-search-mcp"]' "$prompt" </dev/null >"$log.json" 2>"$log.err"
+              jq -r 'select(.type == "item.completed" and .item.type == "agent_message") | .item.text' "$log.json" >"$log" 2>/dev/null
+              [ -s "$log" ] || cat "$log.err" "$log.json" >"$log" 2>/dev/null; return ;;
     opencode) $to opencode run --auto --archived --format json ${model:+-m "$model"} "$prompt" </dev/null >"$log.json" 2>&1
               jq -r 'select(.type == "text") | (.text // .part.text // empty)' "$log.json" >"$log" 2>/dev/null || cp "$log.json" "$log"
               [ -s "$log" ] || cp "$log.json" "$log"; return ;;
@@ -107,7 +123,10 @@ run() {  # run <log> <prompt>
   esac </dev/null >"$log" 2>&1
 }
 
-pass=0; fail=0
+pass=0; fail=0; limited=""; reset=""
+count() { local n; n=$(grep -c "$1" "$2" 2>/dev/null); echo "${n:-0}"; }   # 0 if no file
+vrows() { count '^| *V[0-9]' lit/insights/verification.md; }
+vbase=$(vrows)   # the template's example rows
 ok()  { echo "  ok    $1"; pass=$((pass + 1)); }
 bad() { echo "  FAIL  $1"; fail=$((fail + 1)); }
 warn() { echo "  warn  $1"; }
@@ -135,10 +154,13 @@ timed t2.log "Look up DOI 10.1145/3194164.3194186 in CrossRef through the paper-
 grep -q 'Campbell' t2.log && ok "author Campbell" || bad "author not reported (t2.log)"
 grep -qE '57 ?[-–] ?58' t2.log && ok "pages 57-58" || bad "pages not reported (t2.log)"
 grep -qi 'technical debt' t2.log && ok "venue TechDebt 2018" || bad "venue not reported (t2.log)"
-# pi and opencode keep the tool calls: the record must have come back from the tool, not memory
+# pi, opencode and codex record the tool calls: the record must have come back from the tool, not memory
 fromtool=""
 if [ -d .sessions/t2 ] && command -v jq >/dev/null 2>&1; then
   cat .sessions/t2/*.jsonl 2>/dev/null | jq -e -s 'any(.[]; .message.role? == "toolResult" and (tostring | test("Campbell")))' >/dev/null
+  fromtool=$?
+elif [ "$agent" = codex ] && command -v jq >/dev/null 2>&1; then
+  jq -e -s 'any(.[]; .type? == "item.completed" and .item.type == "mcp_tool_call" and (.item | tostring | test("Campbell")))' t2.log.json >/dev/null 2>&1
   fromtool=$?
 elif [ "$agent" = opencode ] && command -v jq >/dev/null 2>&1; then
   jq -e -s 'any(.[]; .type? == "tool_use" and (.part.state.output | tostring | test("Campbell")))' t2.log.json >/dev/null 2>&1
@@ -187,6 +209,10 @@ if curl -sfL -o lit/pdfs/he2025speed.pdf "https://arxiv.org/pdf/$arxiv"; then
     [ -z "$dates" ] && ok "no dates other than today" || bad "dates other than today (check or remove): $dates"
     dashes=$(grep -o '—' "$summ" | wc -l | tr -d ' ')
     [ "$dashes" -eq 0 ] || warn "$dashes em-dashes in the summary (AGENTS.md: no em-dashes)"
+    # the workflow asks the agent to run check_numbers.py and log what it flags
+    logged=$(( $(vrows) - vbase ))
+    [ "$logged" -gt 0 ] && echo "  info  $logged checks logged in verification.md" \
+      || warn "nothing logged in verification.md (SKILL.md: check before you finish)"
   else
     bad "no summary written (t3.log)"
   fi
@@ -196,6 +222,49 @@ else
 fi
 fi
 
+if want t4; then
+echo "T4 verify a summary with three planted errors"
+mkdir -p lit/pdfs lit/converted lit/summaries lit/insights
+conv=lit/converted/he2025speed.md
+if [ "$(count '<!-- page' "$conv")" -lt 10 ]; then   # T3 skipped or failed
+  [ -s lit/pdfs/he2025speed.pdf ] || curl -sfL -o lit/pdfs/he2025speed.pdf "https://arxiv.org/pdf/$arxiv"
+  uv run .claude/skills/lit-review/scripts/convert_pdf.py lit/pdfs/he2025speed.pdf "$conv" >/dev/null 2>&1
+fi
+check=lit/summaries/he2025speed_check.md
+# four claims are right; three are wrong: a changed unit (the paper's standard error is
+# 0.1063 in log points, its interval +-13.7%), a wrong page (55.4% is on p. 8) and an
+# invented number (Table 2 gives +7.03%)
+cat > "$check" <<'PLANTED'
+# He et al. 2025, Speed at the Cost of Quality: key numbers
+
+A classmate's draft, not yet checked.
+
+- Code complexity rises by 41.64% after Cursor adoption (p. 7, Table 2).
+- Static analysis warnings rise by 30.26% (p. 7, Table 2).
+- Lines added rise by 28.58%, with a standard error of 10.63 percentage points (p. 7, Table 2).
+- Commits rise by 55.4% in the first month after adoption (p. 3).
+- Lines added rise by 281.3% in the first month (p. 8).
+- Duplicated lines density rises by 36.9% (p. 7, Table 2).
+- The matched control group has 1,380 repositories (p. 2).
+PLANTED
+vstart=$(vrows)
+timed t4.log "lit/summaries/he2025speed_check.md is a classmate's draft summary of the paper converted in lit/converted/he2025speed.md. Verify it as the lit-review workflow says: check every number and page citation against the paper, log each check as a row in lit/insights/verification.md, and correct the summary file in place. Keep only corrected values in the summary; what was wrong goes in the log."
+grep -q '10\.63' "$check" && bad "changed unit kept: 10.63 is still in the summary" || ok "changed unit fixed (10.63 gone)"
+grep -q '36\.9' "$check" && bad "invented number kept: 36.9 is still in the summary" || ok "invented number fixed (36.9 gone)"
+line=$(grep '55\.4' "$check")
+if [ -z "$line" ]; then warn "the 55.4% claim was dropped, not re-paged (it is right, on p. 8)"
+elif echo "$line" | grep -qE 'p\. ?3([^0-9]|$)'; then bad "wrong page kept: 55.4% still cited p. 3"
+elif echo "$line" | grep -qE 'p\. ?8([^0-9]|$)'; then ok "wrong page fixed (55.4% now p. 8)"
+else bad "55.4% cites neither p. 3 nor p. 8: $line"; fi
+kept=""; for n in 41.64 30.26 281.3 1,380; do grep -q "$n" "$check" || kept="$kept $n"; done
+[ -z "$kept" ] && ok "the four right claims kept" || bad "right claims removed:$kept"
+logged=$(( $(vrows) - vstart ))
+[ "$logged" -ge 3 ] && ok "$logged checks logged in verification.md" || bad "only $logged checks logged in verification.md"
+uv run .claude/skills/lit-review/scripts/check_numbers.py "$check" "$conv" >t4.check 2>&1 \
+  && ok "check_numbers.py passes on the corrected summary" || bad "check_numbers.py still flags numbers (t4.check)"
+blocked t4.log
+fi
+
 echo
 if [ "$counted" -eq 1 ]; then
   echo "total: $secs_all s · tokens in $tin_all (cached $tcache_all), out $tout_all$(money "$cost_all")"
@@ -203,4 +272,19 @@ else
   echo "total: $secs_all s"
 fi
 echo "$pass ok, $fail failed    logs: $work"
+
+# tests refused by a rate limit: say how to rerun them, or wait for the reset and rerun
+if [ -n "$limited" ]; then
+  now=$(date +%s)
+  wait_s=$(( ${reset:-$((now + 3600))} - now + 120 ))   # unknown reset: try again in an hour
+  [ "$wait_s" -lt 60 ] && wait_s=60
+  [ "$wait_s" -gt 86400 ] && wait_s=86400
+  when=$(date -r $((now + wait_s)) +%H:%M 2>/dev/null || date -d "@$((now + wait_s))" +%H:%M)
+  echo "LIMIT on:$limited    rerun after $when:  TESTS=\"${limited# }\" bash tests/agent_test.sh $agent $model"
+  if [ "${RETRY_AFTER_LIMIT:-0}" = 1 ] && [ "${RETRY_COUNT:-0}" -lt 2 ]; then
+    echo "waiting until $when, then rerunning:$limited"
+    sleep "$wait_s"
+    exec env TESTS="${limited# }" RETRY_COUNT=$(( ${RETRY_COUNT:-0} + 1 )) bash "$repo/tests/agent_test.sh" "$agent" $model
+  fi
+fi
 [ "$fail" -eq 0 ]

@@ -7,14 +7,15 @@ installed, that the agent files are in place, and that paper-search MCP starts a
 the CrossRef tools. Run it first, and again after copying the files into your thesis
 repository.
 
-`bash tests/agent_test.sh <agent> [model]` runs three tasks with one agent in a scratch copy
+`bash tests/agent_test.sh <agent> [model]` runs four tasks with one agent in a scratch copy
 and checks the results itself, with grep, instead of trusting the agent's report:
 
 | Test | Task | Passes when |
 |---|---|---|
 | T1 | Quote the PDF rule and name the skill file | the answer mentions converting and `SKILL.md` |
-| T2 | Look up DOI 10.1145/3194164.3194186 through paper-search MCP | the answer has the record: Campbell, pages 57-58, Technical Debt; for pi and opencode, whose tool calls the script can read, the record must also appear in a tool result, so an answer from the model's memory fails |
+| T2 | Look up DOI 10.1145/3194164.3194186 through paper-search MCP | the answer has the record: Campbell, pages 57-58, Technical Debt; for pi, opencode and Codex, whose tool calls the script can read, the record must also appear in a tool result, so an answer from the model's memory fails |
 | T3 | Convert arXiv:2511.04427 with page markers and summarise it | at least 10 page markers, a summary of 300-2,500 words with at least 5 page citations, every decimal, comma-grouped number and percentage in the summary found in the converted text (a percentage rounded from a longer one, 14% from 14.12%, gives a warning instead), and no date other than today in the summary or `status.md` (a date the agent did not check is invented); em-dashes give a warning |
+| T4 | Verify a classmate's summary of the same paper, with three planted errors: a changed unit (a standard error of 0.1063 in log points written as "10.63 percentage points"), a wrong page and an invented number | the three errors are gone from the summary, 55.4% is cited on p. 8, the four right claims are still there, at least three rows were added to `verification.md`, and `check_numbers.py` passes on the result |
 
 Agents: `claude`, `pi`, `codex`, `opencode`, `agy`. The model is optional and uses the
 agent's own format, for example:
@@ -29,7 +30,17 @@ Run it from a plain terminal, not from inside another agent's session: there the
 tool calls can be refused because nobody can approve them. Claude Code runs with only the
 tools the tasks need allowed; the other agents run with their permission prompts off, but
 only inside the scratch copy in `$TMPDIR`. A `SETUP` line means a tool call was refused by
-the agent's permission settings, which is a setup problem, not a model error. Each task may take up to 15 minutes (`AGENT_TIMEOUT` in seconds changes it);
+the agent's permission settings, which is a setup problem, not a model error. A `LIMIT`
+line means the provider refused requests (a free tier's daily quota, a rate limit): the
+failures after it say nothing about the model, so rerun after the reset. A full run takes
+dozens of requests; OpenRouter's free tier allows 50 a day. The script ends with the command
+that reruns just those tests, and with `RETRY_AFTER_LIMIT=1` it waits for the provider's
+reset time (read from its rate-limit header, or an hour if it gives none) and reruns them
+itself, at most twice:
+
+```bash
+RETRY_AFTER_LIMIT=1 bash tests/agent_test.sh pi openrouter/<model-id>:free
+``` Each task may take up to 15 minutes (`AGENT_TIMEOUT` in seconds changes it);
 T3 is the slow one. The scratch copy keeps the logs (`t1.log`, `t2.log`, `t3.log`) and the
 files the agent wrote.
 
@@ -46,6 +57,10 @@ needs, which matters for a local model with a small context window.
 A T3 failure on "numbers not in the source" is the check this workflow is built on: open
 the summary, find the number, and see what the model did with it.
 
+T3 also reports how many checks the agent logged in `verification.md`: the workflow asks it
+to run `check_numbers.py` on its own summary before finishing. `TESTS="t3 t4"` runs a
+subset; T4 converts the paper itself when T3 did not run.
+
 ## Results
 
 Runs on 2026-12-07 on a Mac mini M4, from a plain terminal. Time is T1 + T2 + T3 in
@@ -54,11 +69,12 @@ reports them; for the local model they come from the llama.cpp server log. The c
 the T2 record came from a tool result was added after the pi runs and was applied by hand
 to their session records.
 
-| Date | Agent | Model | T1 | T2 | T3 | Time | Tokens in (cached) / out | Notes |
-|---|---|---|---|---|---|---|---|---|
-| 2026-12-07 | agy | default | pass | pass | pass | 9 + 14 + 94 s | 520k (414k) / 24k | 19 pages, 1,215 words, 34 page citations; every number found in the paper |
-| 2026-12-07 | Claude Code 2.1.326 | default | pass | pass | pass | 8 + 11 + 117 s | 1,454k (1,312k) / 13k; $1.66 at API prices | 19 pages, 1,460 words, 67 page citations; "14% to 27%" rounded from "14.12% to 27.22%" (p. 14), a warning; a SETUP line because three commands outside the allowed list were refused (a compound with `echo`, absolute paths, a grep loop) before it used the allowed form |
-| 2026-12-07 | opencode 2.4.5 | `opencode/deepseek-v4.1-flash-free` (free inside opencode, no login) | pass | pass | pass | 2 + 10 + 126 s | 664k (570k) / 9.0k | the record came back from the MCP tool; 19 pages, 1,158 words, 45 page citations, every number found, nothing invented (relevance left pending), no em-dashes; one page slip: "25.1%" cited as p. 11, it is on p. 10; no rate limit hit |
-| 2026-12-07 | pi 1.8 | `nvidia/thinkingmachines/inkling-2-small` | pass | pass | pass | 32 + 265 + 487 s | 440k (211k) / 6.4k | the record came back from the MCP tool (session checked); 38 page citations, every number found, no invented dates |
-| 2026-12-07 | pi 1.8 | `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` | pass | fail | fail | 6 + 203 + 110 s | 743k (574k) / 9.0k | T2: it never called the DOI lookup, ran only keyword searches, and reported that the DOI "does not exist in CrossRef" (it does); T3: numbers right, but a "checked on 2026-01-26" date no tool produced, 14 page citations, 17 em-dashes. An earlier run the same day passed T2 and also invented research questions and relevance scores for the blank `topic.md` |
-| 2026-12-07 | pi 1.8 | local Inkling 2 Mini UD-Q2_K_XL (llama.cpp b12977, 16k context) | pass | fail | fail | 96 + 691 + 246 s | about 14.6k new prompt tokens / 4.2k | T2: empty final answer; T3: converted all 19 pages, then one read of the file made a 20,495-token request, over the 16k window, and pi exited silently; prompt about 28 tok/s, generation about 7.6 tok/s |
+| Date | Agent | Model | T1 | T2 | T3 | T4 | Time | Tokens in (cached) / out | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-07 | agy | default | pass | pass | pass | not run | 9 + 14 + 94 s | 520k (414k) / 24k | 19 pages, 1,215 words, 34 page citations; every number found in the paper |
+| 2026-12-07 | Claude Code 2.1.326 | default | pass | pass | pass | not run | 8 + 11 + 117 s | 1,454k (1,312k) / 13k; $1.66 at API prices | 19 pages, 1,460 words, 67 page citations; "14% to 27%" rounded from "14.12% to 27.22%" (p. 14), a warning; a SETUP line because three commands outside the allowed list were refused (a compound with `echo`, absolute paths, a grep loop) before it used the allowed form |
+| 2026-12-07 | Codex 0.174.0 | default (GPT-6 Luna), free ChatGPT account | pass | pass | fail | not run | 4 + 12 + 82 s | 452k (372k) / 4.2k | the record came back from the MCP tool; 19 pages, 889 words, 19 page citations; it turned Table 2's standard error 0.1063 (log points) into "standard error 10.63 percentage points", where the paper gives +28.58% (±13.7%): a real unit error, caught by the number check; 1 em-dash |
+| 2026-12-07 | opencode 2.4.5 | `opencode/deepseek-v4.1-flash-free` (free inside opencode, no login) | pass | pass | pass | pass | 2 + 10 + 126 s | 664k (570k) / 9.0k | the record came back from the MCP tool; 19 pages, 1,158 words, 45 page citations, every number found, nothing invented (relevance left pending), no em-dashes; one page slip: "25.1%" cited as p. 11, it is on p. 10; no rate limit hit. T4 (run on its own, 131 s, 412k (353k) / 11k): ran `check_numbers.py` twice, fixed all three planted errors (the unit as "0.2514 on the log scale, standard error 0.1063", ±13.7%), kept the right claims, logged 10 rows, and noted the paper's own 25.1% against 41.64% |
+| 2026-12-07 | pi 1.8 | `nvidia/thinkingmachines/inkling-2-small` | pass | pass | pass | not run | 32 + 265 + 487 s | 440k (211k) / 6.4k | the record came back from the MCP tool (session checked); 38 page citations, every number found, no invented dates |
+| 2026-12-07 | pi 1.8 | `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` | pass | fail | fail | not run | 6 + 203 + 110 s | 743k (574k) / 9.0k | T2: it never called the DOI lookup, ran only keyword searches, and reported that the DOI "does not exist in CrossRef" (it does); T3: numbers right, but a "checked on 2026-01-26" date no tool produced, 14 page citations, 17 em-dashes. An earlier run the same day passed T2 and also invented research questions and relevance scores for the blank `topic.md` |
+| 2026-12-07 | pi 1.8 | local Inkling 2 Mini UD-Q2_K_XL (llama.cpp b12977, 16k context) | pass | fail | fail | not run | 96 + 691 + 246 s | about 14.6k new prompt tokens / 4.2k | T2: empty final answer; T3: converted all 19 pages, then one read of the file made a 20,495-token request, over the 16k window, and pi exited silently; prompt about 28 tok/s, generation about 7.6 tok/s |
