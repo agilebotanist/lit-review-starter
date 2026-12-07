@@ -13,25 +13,55 @@ your thesis. Every step leaves a file you can open, search and check:
 
 - [Node.js](https://nodejs.org/) 18 or later, for the PDF converter (anydoc)
 - [uv](https://docs.astral.sh/uv/), which runs the paper-search MCP server and the page-marked converter script
-- [Claude Code](https://docs.claude.com/en/docs/claude-code), the agent that runs the workflow
+- one coding agent that runs the workflow: [Claude Code](https://docs.claude.com/en/docs/claude-code),
+  [Codex](https://developers.openai.com/codex), [Antigravity CLI](https://antigravity.google/) (`agy`),
+  [opencode](https://opencode.ai/), [pi](https://pi.dev/), or a DeepSeek harness. Pick
+  one whose model you can pay for and reach: Claude Code needs a Claude plan or API key,
+  Codex a ChatGPT plan or OpenAI key; opencode and pi take keys from many providers,
+  DeepSeek included.
+
+No budget? Two free routes, both rate-limited and both liable to change:
+
+- opencode with its OpenCode Zen provider, which offers some models free, among them
+  DeepSeek V4 Flash (`deepseek-v4-flash-free`), "for a limited time"; sign-up asks for
+  billing details. See [Zen](https://opencode.ai/docs/zen).
+- A free [OpenRouter](https://openrouter.ai/) account and its `:free` models (DeepSeek,
+  Qwen and others), in opencode or pi. Expect about 20 requests a minute and 50 a day, and
+  one paper converted and summarised can take dozens.
+
+Free providers may log or train on what you send: keep unpublished results and your
+supervisor's comments out of it. A weaker model makes more mistakes, so the checks below
+matter more, not less.
 
 MCP is a standard way to plug outside services into an agent. Here,
 [paper-search MCP](https://github.com/openags/paper-search-mcp) lets the agent search
 Semantic Scholar, arXiv, CrossRef and other databases, download open-access PDFs and look
-up DOIs. It is configured in `.mcp.json` and starts on its own.
+up DOIs.
 
 ## Set up
 
-1. Copy `lit/`, `work/`, `.claude/`, `.mcp.json` and `CLAUDE.md` into your thesis
-   repository. If you already have a `CLAUDE.md`, append this one to it.
-2. Open a terminal in the repository and run `claude`. Approve the `paper_search_server`
-   when asked; `/mcp` shows whether it is connected.
+1. Copy `lit/`, `work/`, `.claude/`, `AGENTS.md`, `CLAUDE.md` and `.mcp.json` into your
+   thesis repository. If you already have an `AGENTS.md` or `CLAUDE.md`, append these to it.
+2. Open a terminal in the repository, start your agent and connect paper-search MCP:
+
+   | Agent | Reads | Connect paper-search MCP |
+   |---|---|---|
+   | Claude Code (`claude`) | `CLAUDE.md`, which imports `AGENTS.md` | already in `.mcp.json`: approve it on first run; `/mcp` shows it |
+   | Codex (`codex`) | `AGENTS.md` | `codex mcp add paper_search_server -- uvx paper-search-mcp` |
+   | opencode | `AGENTS.md`, and the skill in `.claude/skills/` | in `opencode.json`: `"mcp": {"paper_search_server": {"type": "local", "command": ["uvx", "paper-search-mcp"]}}` (check the [MCP docs](https://opencode.ai/docs/mcp-servers) for your version) |
+   | Antigravity CLI (`agy`) | `AGENTS.md` | add the same `uvx paper-search-mcp` command to its `mcp_config.json`; `/mcp` shows it |
+   | pi | `AGENTS.md` | `pi mcp add paper_search_server -l -- uvx paper-search-mcp` (writes `.pi/mcp.json`, read once you trust the project); `pi mcp list` shows it |
+   | DeepSeek harnesses (Deep Code, Reasonix, Whale, ...) | `AGENTS.md` in most | their own MCP config, same command |
+
+   Every agent gets the same rules from `AGENTS.md`, and `AGENTS.md` sends it to the
+   workflow in `.claude/skills/lit-review/SKILL.md`. Check that it did: ask "Which rules
+   do you follow for lit/?" before the first task.
 3. Optional: a free [Semantic Scholar API key](https://www.semanticscholar.org/product/api)
    in the environment variable `SEMANTIC_SCHOLAR_API_KEY` avoids rate limits.
 
 ## Use it, phase by phase
 
-Say what you want in plain words; the agent loads the `lit-review` skill on its own.
+Say what you want in plain words; the agent follows the `lit-review` skill.
 
 | Phase | Ask the agent | You get |
 |---|---|---|
@@ -79,7 +109,7 @@ paste the DOI into <https://doi.org> and compare the authors.
 
 ## Without an agent
 
-The method does not depend on Claude Code. The templates are in
+The method does not depend on any agent. The templates are in
 `.claude/skills/lit-review/templates/`: fill them by hand or with any chat model, keep the
 same files, and run the same checks.
 

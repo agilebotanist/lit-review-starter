@@ -42,4 +42,4 @@ and where does it stop?>
 ## Draft paragraph
 
 > <The paragraph that goes into the chapter. This is the output of the whole pipeline:
-> continuous prose with citations, following the writing rules in the root CLAUDE.md.>
+> continuous prose with citations, following the writing rules in the root AGENTS.md.>

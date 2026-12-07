@@ -204,6 +204,6 @@ arXiv preprints. Key format `authorYYYYkeyword`, matching `status.md` exactly. N
    in priority order.
 4. `status.md` is updated in the same turn as the work it records, not later.
 5. No BibTeX entry without MCP verification.
-6. Summaries and insights are English, and follow the writing rules in the root `CLAUDE.md`.
+6. Summaries and insights are English, and follow the writing rules in the root `AGENTS.md`.
 7. Never edit a template to fit one paper.
 8. No insight claim reaches the thesis without a line in `insights/verification.md`.
