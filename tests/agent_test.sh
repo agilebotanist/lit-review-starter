@@ -126,6 +126,12 @@ run() {  # run <log> <prompt>
 pass=0; fail=0; limited=""; reset=""
 count() { local n; n=$(grep -c "$1" "$2" 2>/dev/null); echo "${n:-0}"; }   # 0 if no file
 vrows() { count '^| *V[0-9]' lit/insights/verification.md; }
+# the log must survive the agent: its heading and its table header (example rows may go)
+logkept() {
+  if grep -q '^# Verification log' lit/insights/verification.md 2>/dev/null &&
+     grep -q '^| *# *| *Claim *|' lit/insights/verification.md; then ok "verification.md kept its table"
+  else bad "verification.md lost its heading or table: the agent overwrote the log"; fi
+}
 vbase=$(vrows)   # the template's example rows
 ok()  { echo "  ok    $1"; pass=$((pass + 1)); }
 bad() { echo "  FAIL  $1"; fail=$((fail + 1)); }
@@ -222,6 +228,7 @@ if curl -sfL -o lit/pdfs/he2025speed.pdf "https://arxiv.org/pdf/$arxiv"; then
     if [ "$logged" -gt 0 ]; then echo "  info  $logged checks logged in verification.md"
     elif [ "$ran" -gt 0 ]; then echo "  info  ran check_numbers.py; nothing to log"
     else warn "no number check run or logged (SKILL.md: check before you finish)"; fi
+    logkept
   else
     bad "no summary written (t3.log)"
   fi
@@ -273,6 +280,7 @@ else
   kept=""; for n in 41.64 30.26 281.3 1,380; do grep -q "$n" "$check" || kept="$kept $n"; done
   [ -z "$kept" ] && ok "the four right claims kept" || bad "right claims removed:$kept"
 fi
+logkept
 logged=$(( $(vrows) - vstart ))
 [ "$logged" -ge 3 ] && ok "$logged checks logged in verification.md" || bad "only $logged checks logged in verification.md"
 uv run .claude/skills/lit-review/scripts/check_numbers.py "$check" "$conv" >t4.check 2>&1 \
