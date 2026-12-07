@@ -29,7 +29,7 @@ import sys
 from pathlib import Path
 
 NUMBER = re.compile(r"(?<![\w.,])(\d+\.\d+%?|\d{1,3}(?:,\d{3})+%?|\d+%)")
-CITATION = re.compile(r"\bpp?\.\s*(\d+)(?:\s*[-–]\s*(\d+))?((?:\s*,\s*\d+)*)")
+CITATION = re.compile(r"\bpp?\.\s*(\d+)(?:\s*(?:[-–]|to)\s*(\d+))?((?:\s*(?:,|and)\s*\d+(?![\d.,%]))*)")
 SKIP = re.compile(r"https?://\S+|\b10\.\d{4,}/\S+|arXiv:\s*\d+\.\d+|\b(?:19|20)\d\d-\d\d-\d\d\b|\bp\s*[<>=≤≥]\s*0?\.\d+")
 MARKER = re.compile(r"<!--\s*page\s+(\d+)\s*-->")
 # numbers in the paper may be glued to a word ("to27.22%" once spaces are gone): look at the

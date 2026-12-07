@@ -1,0 +1,9 @@
+WRONG PAGE  281.3%: cited p. 7, found on p. 8
+  line 39: | Lines added increase in month 1 post-adoption | +281.3% (p<0.05) (p. 7) |
+WRONG PAGE  48.4%: cited p. 7, found on p. 8
+  line 40: | Lines added increase in month 2 post-adoption | +48.4% (p<0.05) (p. 7) |
+WRONG PAGE  55.4%: cited p. 7, found on p. 8
+  line 41: | Commits increase in month 1 post-adoption | +55.4% (p<0.05) (p. 7) |
+WRONG PAGE  14.5%: cited p. 7, found on p. 8, 18
+  line 42: | Commits increase in month 2 post-adoption | +14.5% (p<0.05) (p. 7) |
+30 numbers checked, 4 to fix

@@ -1,0 +1,7 @@
+NOT FOUND   10.63; same digits as 0.1063 (p. 7), 0.1063 (p. 16): unit or scale changed?
+  line 7: - Lines added rise by 28.58%, with a standard error of 10.63 percentage points (p. 7, Table 2).
+WRONG PAGE  55.4%: cited p. 3, found on p. 8
+  line 8: - Commits rise by 55.4% in the first month after adoption (p. 3).
+NOT FOUND   36.9%
+  line 10: - Duplicated lines density rises by 36.9% (p. 7, Table 2).
+8 numbers checked, 3 to fix

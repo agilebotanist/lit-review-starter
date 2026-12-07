@@ -1,0 +1,5 @@
+ROUNDED     14%: the paper has 14.5% (p. 8), 14.12% (p. 14), 13.7% (p. 16)
+  line 33: - **Evidence:** all outcomes pass the cluster-robust Wald pre-trend tests at 0.05 for the main estimator (p. 8); matching models reach AUC 0.83 to 0.91 (p. 4 to
+ROUNDED     27%: the paper has 27.22% (p. 14)
+  line 33: - **Evidence:** all outcomes pass the cluster-robust Wald pre-trend tests at 0.05 for the main estimator (p. 8); matching models reach AUC 0.83 to 0.91 (p. 4 to
+48 numbers checked, 0 to fix
