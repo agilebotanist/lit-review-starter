@@ -45,6 +45,25 @@ Say what you want in plain words; the agent loads the `lit-review` skill on its 
 
 Read every file it writes. Ask it to fix the file, not to "remember" the fix.
 
+## Already have a review?
+
+You do not start over. Run the checks backwards over what you have, cheapest first, and
+log each one in `lit/insights/verification.md`:
+
+| Step | Ask the agent | Catches |
+|---|---|---|
+| 1 | "Check every entry in references.bib against CrossRef." | wrong authors or years, papers that do not exist |
+| 2 | "Convert every PDF in lit/pdfs with page markers." | nothing yet: it makes step 3 possible |
+| 3 | "List every number and quote in my chapter; grep each in lit/converted and log it." | numbers and quotes the paper never wrote |
+| 4 | "Summarise `<file>` with the full template." (the papers your argument rests on) | claims the paper does not support |
+| 5 | "Snowball from `<key>`." | recent work you missed |
+
+Do steps 1 to 3 first, on every reference and every number; step 1 today if any of your
+references came from NotebookLM, ChatGPT or a deep-research tool. Fix what a check shows
+is wrong, and rewrite any paragraph a model drafted before you submit.
+A reference with no DOI (a book, an old preprint) is checked by title and authors in
+CrossRef or Google Scholar. After fixing a mismatch, check again every claim that cites it.
+
 ## Check it yourself
 
 ```bash
