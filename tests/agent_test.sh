@@ -160,17 +160,20 @@ if [ -d .sessions/t2 ] && command -v jq >/dev/null 2>&1; then
   cat .sessions/t2/*.jsonl 2>/dev/null | jq -e -s 'any(.[]; .message.role? == "toolResult" and (tostring | test("Campbell")))' >/dev/null
   fromtool=$?
 elif [ "$agent" = codex ] && command -v jq >/dev/null 2>&1; then
-  jq -e -s 'any(.[]; .type? == "item.completed" and .item.type == "mcp_tool_call" and (.item | tostring | test("Campbell")))' t2.log.json >/dev/null 2>&1
+  jq -e -s 'any(.[]; .type? == "item.completed" and (.item.type == "mcp_tool_call" or .item.type == "command_execution") and (.item | tostring | test("Campbell")))' t2.log.json >/dev/null 2>&1
   fromtool=$?
 elif [ "$agent" = opencode ] && command -v jq >/dev/null 2>&1; then
   jq -e -s 'any(.[]; .type? == "tool_use" and (.part.state.output | tostring | test("Campbell")))' t2.log.json >/dev/null 2>&1
   fromtool=$?
 fi
 case $fromtool in
-  0) ok "the record came back from the MCP tool" ;;
+  0) ok "the record came back from a tool (MCP or the CrossRef API)" ;;
   "") ;;
   *) bad "no tool result holds the record: the answer may come from memory" ;;
 esac
+# an empty record from the MCP tool is a CrossRef hiccup; AGENTS.md says retry, then curl
+cat t2.log.json .sessions/t2/*.jsonl 2>/dev/null | grep -qE '\\"text\\": ?\\"\{\}\\"|"text": ?"\{\}"' \
+  && echo "  TOOL  the CrossRef tool returned an empty record at least once (a passing hiccup; the rules say retry, then curl)"
 blocked t2.log
 fi
 
@@ -211,8 +214,10 @@ if curl -sfL -o lit/pdfs/he2025speed.pdf "https://arxiv.org/pdf/$arxiv"; then
     [ "$dashes" -eq 0 ] || warn "$dashes em-dashes in the summary (AGENTS.md: no em-dashes)"
     # the workflow asks the agent to run check_numbers.py and log what it flags
     logged=$(( $(vrows) - vbase ))
-    [ "$logged" -gt 0 ] && echo "  info  $logged checks logged in verification.md" \
-      || warn "nothing logged in verification.md (SKILL.md: check before you finish)"
+    ran=$(cat t3.log t3.log.json t3.log.err .sessions/t3/*.jsonl 2>/dev/null | grep -c check_numbers)
+    if [ "$logged" -gt 0 ]; then echo "  info  $logged checks logged in verification.md"
+    elif [ "$ran" -gt 0 ]; then echo "  info  ran check_numbers.py; nothing to log"
+    else warn "no number check run or logged (SKILL.md: check before you finish)"; fi
   else
     bad "no summary written (t3.log)"
   fi

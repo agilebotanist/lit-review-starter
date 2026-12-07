@@ -71,7 +71,7 @@ much you must check. What we ran on 2026-12-07 (details, times and tokens in
 
 | Route | Agent | Model | Cost | Tests passed |
 |---|---|---|---|---|
-| Free account | Codex | default | free ChatGPT account, usage limits; more on paid plans | 2 of 3 |
+| Free account | Codex | default | free ChatGPT account, usage limits; more on paid plans | 2 of 3; T3 and T4 passed once it checked its own numbers |
 | Free account | agy | default | free Google account, weekly agent quota; more on paid plans | 3 of 3 |
 | Paid plan | Claude Code | default | Claude Pro or higher, or an API key | 3 of 3 |
 | Free, no key | opencode | `opencode/deepseek-v4.1-flash-free` | free inside opencode, daily limit | 3 of 3 |
