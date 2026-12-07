@@ -26,7 +26,9 @@ disclosure). Read your Tier 1 papers yourself and rewrite every paragraph.
 
 1. Install [Node.js](https://nodejs.org/) 18 or later, [uv](https://docs.astral.sh/uv/) and
    one coding agent. No budget? Codex runs on a free ChatGPT account, and $10 of
-   OpenRouter credit covers several reviews with pi: [which agent and model](docs/setup/routes.md).
+   OpenRouter credit covers several reviews with [pi](docs/setup/pi/README.md): Inkling 2
+   Small (`openrouter/thinkingmachines/inkling-2-small`) passed all our tests at about a
+   minute and 3 cents a paper. More options: [which agent and model](docs/setup/routes.md).
 2. Copy `lit/`, `work/`, `.claude/`, `AGENTS.md`, `CLAUDE.md` and `.mcp.json` into your
    thesis repository.
 3. Connect paper-search MCP for your agent: one line, in [Set up](docs/setup/README.md#3-connect-paper-search-mcp).
