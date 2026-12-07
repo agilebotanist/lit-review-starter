@@ -209,7 +209,7 @@ cheap models:
 | Inkling 2 Small | no: "project-level SonarQube cognitive complexity vs function-level CCN vs PMD rule counts" | yes | yes | yes | $0.07 |
 | DeepSeek V4.1 Flash | no: "cognitive complexity against cyclomatic complexity against rule count" | yes | yes | yes | $0.05 |
 | GLM 5.3 Flash | no: "different metrics (CCN vs SonarQube cognitive complexity)" | yes | yes | yes | $0.03 |
-| Hy4 Flash | no: "cyclomatic and NPath rules on functions or solutions against repository-wide cognitive complexity" | not claimed | no | not claimed | $0.03, still checking its work when we stopped |
+| Hy4 Flash | no: "cyclomatic and NPath rules on functions or solutions against repository-wide cognitive complexity" | not claimed | no | not claimed | $0.04 |
 
 All four now say that the complexity results do not measure the same thing; in the first
 round none of seven did. The template fixes what it asks about and nothing else: the
