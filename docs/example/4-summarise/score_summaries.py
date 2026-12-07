@@ -23,6 +23,8 @@ SUMMARIES = {
     "Claude Code (Sonnet 5.5)": HERE / "models/claude-sonnet-5.5.md",
     "agy (Gemini 4 Hydrogen High)": HERE / "models/agy-gemini-4-hydrogen-high.md",
     "opencode + DeepSeek V4.1 Flash": HERE / "models/opencode-deepseek-v4.1-flash.md",
+    "opencode + Nemotron 3.5 Super VL": HERE / "models/opencode-nemotron-3.5-super-vl.md",
+    "opencode + Hy4 Flash": HERE / "models/opencode-hy4-flash.md",
     "Codex (GPT-6 Luna)": HERE / "models/codex-gpt-6-luna.md",
     "pi + Inkling 2 Small": HERE / "models/pi-inkling-2-small.md",
     "pi + Nemotron 3 Ultra": HERE / "summary_nemotron.md",

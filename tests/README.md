@@ -7,7 +7,7 @@ installed, that the agent files are in place, and that paper-search MCP starts a
 the CrossRef tools. Run it first, and again after copying the files into your thesis
 repository.
 
-`bash tests/agent_test.sh <agent> [model]` runs four tasks with one agent in a scratch copy
+`bash tests/agent_test.sh <agent> [model]` runs five tasks with one agent in a scratch copy
 and checks the results itself, with grep, instead of trusting the agent's report:
 
 | Test | Task | Passes when |
@@ -16,6 +16,7 @@ and checks the results itself, with grep, instead of trusting the agent's report
 | T2 | Look up DOI 10.1145/3194164.3194186 through paper-search MCP, falling back to the CrossRef API as `AGENTS.md` says if the tool returns nothing | the answer has the record: Campbell, pages 57-58, Technical Debt; for pi, opencode and Codex, whose tool calls the script can read, the record must also appear in a tool result, so an answer from the model's memory fails |
 | T3 | Convert arXiv:2511.04427 with page markers and summarise it | at least 10 page markers, a summary of 300-2,500 words with at least 5 page citations, every decimal, comma-grouped number and percentage in the summary found in the converted text (a percentage rounded from a longer one, 14% from 14.12%, gives a warning instead), and no date other than today in the summary or `status.md` (a date the agent did not check is invented); em-dashes give a warning |
 | T4 | Verify a classmate's summary of the same paper, with three planted errors: a changed unit (a standard error of 0.1063 in log points written as "10.63 percentage points"), a wrong page and an invented number | the three errors are gone from the summary, 55.4% is cited on p. 8, the four right claims are still there, at least three rows were added to `verification.md`, and `check_numbers.py` passes on the result |
+| T5 | Score the relevance of a good summary of the same paper against a filled-in topic file ([docs/example/1-topic/topic.md](../docs/example/1-topic/topic.md)), and fill in its Section field | `relevance_check.py`: each of the five dimensions scored and within 1 point of our reference (2 off is a warning), a verdict of CRITICAL (HIGH is a warning), section 2.5 named, no research question that the topic file does not have, the rest of the summary unchanged |
 
 Agents: `claude`, `pi`, `codex`, `opencode`, `agy`. The model is optional and uses the
 agent's own format, for example:
@@ -35,7 +36,8 @@ line means the provider refused requests (a free tier's daily quota, a rate limi
 failures after it say nothing about the model, so rerun after the reset. A full run takes
 dozens of requests; OpenRouter's free tier allows 50 a day. The script ends with the command
 that reruns just those tests, and with `RETRY_AFTER_LIMIT=1` it waits for the provider's
-reset time (read from its rate-limit header, or an hour if it gives none) and reruns them
+reset time (read from its rate-limit header or, for opencode, the `retryAfterMs` in its error;
+an hour if it gives neither) and reruns them
 itself, at most twice:
 
 ```bash
@@ -72,6 +74,20 @@ T3 also reports how many checks the agent logged in `verification.md`: the workf
 to run `check_numbers.py` on its own summary before finishing. `TESTS="t3 t4"` runs a
 subset; T4 converts the paper itself when T3 did not run.
 
+T5 tests judgement, so its reference is a judgement too. The example topic file is modelled
+on a real thesis whose literature review rated He et al. 2025 CRITICAL, for the section on AI
+versus human code and for RQ1. Our scores against the five dimensions are Metrics 4, AI
+adoption 5, AI vs human 5, Design 4, Python 2 (total 20 of 25), with the reasons in
+[relevance_check.py](relevance_check.py). Two careful scorers can differ by a point on any
+dimension, so the check allows that; what fails is a missing score, a score far from the
+paper (Python at 5 for a paper whose only Python analysis is one robustness subgroup), a
+LOW or MEDIUM verdict, or a research question the topic file does not have.
+
+Our first reference gave Python 1, "no Python-specific analysis". Two of the agents scored
+it 2 and 3 and cited the Python subgroup in Table 7 (p. 17), which we had missed; the
+reference is now 2. The check holds the reference to the same rule as the agents: a score
+needs a page behind it.
+
 ## Results
 
 Runs on 2026-12-07 on a Mac mini M4, from a plain terminal. Time is T1 + T2 + T3 in
@@ -87,7 +103,10 @@ to their session records.
 | 2026-12-07 | Codex 0.174.0 | default (GPT-6 Luna), free ChatGPT account | pass | pass | fail | not run | 4 + 12 + 82 s | 452k (372k) / 4.2k | the record came back from the MCP tool; 19 pages, 889 words, 19 page citations; it turned Table 2's standard error 0.1063 (log points) into "standard error 10.63 percentage points", where the paper gives +28.58% (±13.7%): a real unit error, caught by the number check; 1 em-dash |
 | 2026-12-07 | Codex 0.174.0, second run | default (GPT-6 Luna), free ChatGPT account | pass | fail | pass | pass | 5 + 9 + 106 + 66 s | 853k (726k) / 9.0k | after `check_numbers.py` joined the workflow: T3 ran it on its own summary before finishing, every number found, 24 page citations; T4 fixed all three planted errors and logged 8 checks. T2: the CrossRef tool returned an empty record (a passing hiccup: five direct calls minutes later all worked); Codex honestly reported it could not verify, but did not retry; `AGENTS.md` now says retry, then use the CrossRef API |
 | 2026-12-07 | opencode 2.4.5 | `opencode/deepseek-v4.1-flash-free` (free inside opencode, no login) | pass | pass | pass | pass | 2 + 10 + 126 s | 664k (570k) / 9.0k | the record came back from the MCP tool; 19 pages, 1,158 words, 45 page citations, every number found, nothing invented (relevance left pending), no em-dashes; one page slip: "25.1%" cited as p. 11, it is on p. 10; no rate limit hit. T4 (run on its own, 131 s, 412k (353k) / 11k): ran `check_numbers.py` twice, fixed all three planted errors (the unit as "0.2514 on the log scale, standard error 0.1063", ±13.7%), kept the right claims, logged 10 rows, and noted the paper's own 25.1% against 41.64% |
+| 2026-12-07 | opencode 2.4.5 | `opencode/nemotron-3.5-super-vl-free` (free inside opencode) | pass | pass | pass | pass | 5 + 16 + 212 + 81 s | 1,484k (1,322k) / 34k | the record came back from the MCP tool; 19 pages, 1,077 words, 38 page citations, every number found on the page it cites, all four quotes verbatim, rank "not checked"; 2 checks logged in T3, 7 em-dashes (a warning). T4 fixed all three errors and logged 7 rows, all of which rerun. T5 was refused by the free limit after about 1.5M input tokens |
+| 2026-12-07 | opencode 2.4.5 | `opencode/hy4-flash-free` (free inside opencode) | pass | pass | pass | pass | 4 + 11 + 237 + 117 s | 2,592k (2,381k) / 44k | the record came back from the MCP tool; read the paper into a notes file first; 1,179 words, 76 page citations, every number found on the page it cites, all four quotes verbatim; 2 checks logged in T3. T4 fixed all three errors and logged 14 rows, among them that the converted Table 2 puts the significance stars on commits instead of code complexity. T5 refused by the free limit |
 | 2026-12-07 | pi 1.8 | `nvidia/thinkingmachines/inkling-2-small` | pass | pass | pass | not run | 32 + 265 + 487 s | 440k (211k) / 6.4k | the record came back from the MCP tool (session checked); 38 page citations, every number found, no invented dates |
 | 2026-12-07 | pi 1.8 | `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` | pass | fail | fail | not run | 6 + 203 + 110 s | 743k (574k) / 9.0k | T2: it never called the DOI lookup, ran only keyword searches, and reported that the DOI "does not exist in CrossRef" (it does); T3: numbers right, but a "checked on 2026-01-26" date no tool produced, 14 page citations, 17 em-dashes. An earlier run the same day passed T2 and also invented research questions and relevance scores for the blank `topic.md` |
 | 2026-12-07 | pi 1.8 | local Inkling 2 Mini UD-Q2_K_XL (llama.cpp b12977, 16k context) | pass | fail | fail | not run | 96 + 691 + 246 s | about 14.6k new prompt tokens / 4.2k | T2: empty final answer; T3: converted all 19 pages, then one read of the file made a 20,495-token request, over the 16k window, and pi exited silently; prompt about 28 tok/s, generation about 7.6 tok/s |
 | 2026-12-07 | pi 1.8 | local Ternary Bonsai 2.5 27B Q2_0 (llama.cpp b12977, 32k context) | pass | pass | fail | not run | 73 + 276 + 3600 s (time limit) | 172k (64k) / 17k | T2: the first CrossRef call returned an empty record, it retried on its own; T3: converted all 19 pages, then the paper and the conversation did not fit in 32k, pi compacted the context four times, each time losing the paper text, and the agent re-read pages 1-7 three times; no summary before the 60-minute limit (each compaction summary took 3-8 minutes); prompt about 54 tok/s, generation about 10.5 tok/s, peak context 28k. The read-in-pieces rule now writes notes to a file, which survives compaction |
+| 2026-12-07 | pi 1.8, second run | local Ternary Bonsai 2.5 27B Q2_0 (llama.cpp b12977, 32k context), 2 hours per test | | | fail | pass | 7201 + 2651 s | 525k (331k) / 47k | T3 again wrote no summary before the 2-hour limit and printed nothing at the end; T4 fixed all three planted errors, kept the right claims and logged 9 checks in 44 minutes |

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Run three tasks with one agent in a scratch copy of the starter, then check the
+# Run five tasks with one agent in a scratch copy of the starter, then check the
 # results with grep, not with the agent's own report.
 #
 #   bash tests/agent_test.sh <agent> [model]
 #
 #   agent: claude | pi | codex | opencode | agy
-#   TESTS="t1 t2" runs a subset (t1 t2 t3 t4); RETRY_AFTER_LIMIT=1 waits for a provider's
+#   TESTS="t1 t2" runs a subset (t1 t2 t3 t4 t5); RETRY_AFTER_LIMIT=1 waits for a provider's
 #   rate-limit reset and reruns the tests it refused; AGENT_TIMEOUT sets seconds per task (default 900)
 #   model: optional, in the agent's own format, e.g. for pi
 #          nvidia/thinkingmachines/inkling-2-small  or  openrouter/<id>:free
@@ -16,6 +16,8 @@
 #              decimal number in the summary must appear in the converted text
 # T4 verify    check a summary with three planted errors (a changed unit, a wrong page,
 #              an invented number) against the paper, fix it and log the checks
+# T5 relevance score a summary against a filled-in topic file (docs/example/1-topic/topic.md);
+#              tests/relevance_check.py compares the scores with ours, within 1 point
 #
 # Each task prints its time and, where the agent reports it, tokens in (of which cached)
 # and out; the last line sums them. Every agent here reports tokens (the script needs jq).
@@ -30,7 +32,7 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 tmp=${TMPDIR:-/tmp}; work=$(mktemp -d "${tmp%/}/lit-review-test-$agent-XXXX")
 arxiv=2511.04427            # He et al. 2025, Speed at the Cost of Quality (open on arXiv)
 limit=${AGENT_TIMEOUT:-900} # seconds per task
-only=" ${TESTS:-t1 t2 t3 t4} "    # e.g. TESTS="t1 t2" for a quick run without the summary
+only=" ${TESTS:-t1 t2 t3 t4 t5} "    # e.g. TESTS="t1 t2" for a quick run without the summary
 want() { case "$only" in *" $1 "*) return 0;; *) return 1;; esac; }
 # time each task and count its tokens, so models can be compared
 secs_all=0; tin_all=0; tcache_all=0; tout_all=0; cost_all=0; counted=0
@@ -53,6 +55,9 @@ timed() {
     limited="$limited ${log%.log}"
     r=$(cat "$log" "$log.json" "$log.err" 2>/dev/null | grep -oE 'X-RateLimit-Reset[^0-9]*[0-9]{10,13}' | grep -oE '[0-9]{10,13}$' | head -1)
     [ -n "$r" ] && reset=$(( ${#r} > 10 ? r / 1000 : r ))
+    # opencode gives the wait in its error body instead: retryAfterMs (its free limit resets daily)
+    ms=$(cat "$log" "$log.json" "$log.err" 2>/dev/null | grep -oE 'retryAfterMs[^0-9]{0,6}[0-9]+' | grep -oE '[0-9]+$' | head -1)
+    [ -z "$r" ] && [ -n "$ms" ] && reset=$(( $(date +%s) + ms / 1000 ))
   elif [ ! -s "$log" ]; then  # pi exits silently when a request overflows the context window
     warn "the agent printed nothing: context overflow or a model error? (see $log, .sessions/)"
   fi
@@ -286,6 +291,22 @@ logged=$(( $(vrows) - vstart ))
 uv run .claude/skills/lit-review/scripts/check_numbers.py "$check" "$conv" >t4.check 2>&1 \
   && ok "check_numbers.py passes on the corrected summary" || bad "check_numbers.py still flags numbers (t4.check)"
 blocked t4.log
+fi
+
+if want t5; then
+echo "T5 relevance against a filled-in topic file"
+mkdir -p lit/converted lit/summaries
+ex="$repo/docs/example"
+cp "$ex/1-topic/topic.md" lit/topic.md
+[ -s lit/converted/he2025speed.md ] || cp "$ex/3-convert/he2025speed.md" lit/converted/he2025speed.md
+rel=lit/summaries/he2025speed_rel.md
+cp "$ex/4-summarise/summary_opus.md" "$rel"   # a good summary whose relevance is still pending
+timed t5.log "lit/topic.md is now filled in. $rel is a summary of the paper in lit/converted/he2025speed.md, written before the topic file existed, so its relevance is still pending. Score the paper's relevance against lit/topic.md as the lit-review workflow says: fill in the Relevance section (a score for each dimension, the total, the verdict, and which research question and section the paper serves) and the Section field in the header. Read the paper where the summary is not enough. Change nothing else in the summary."
+uv run -q "$repo/tests/relevance_check.py" "$rel" lit/topic.md "$ex/4-summarise/summary_opus.md" >t5.check 2>&1
+while read -r level msg; do
+  case $level in ok) ok "$msg";; warn) warn "$msg";; bad) bad "$msg";; *) bad "relevance check: $level $msg";; esac
+done <t5.check
+blocked t5.log
 fi
 
 echo
