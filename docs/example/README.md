@@ -17,10 +17,12 @@ can be included here. It is the paper the tests use.
 | 3 | convert the PDF to Markdown with page markers | [3-convert](3-convert/README.md) | the paper as text, page by page |
 | 4 | summarise the paper, a page number on every finding | [4-summarise](4-summarise/README.md) | a good summary and a weak one that looks just as good |
 | 5 | score the paper's relevance against your topic | [5-relevance](5-relevance/README.md) | the same paper scored by several agents, and where they differ |
+| 5 | synthesise a chapter section from four summaries | [5-synthesise](5-synthesise/README.md) | one insight by several models: all numbers right, but different reasoning |
 | 6 | verify a summary someone else wrote | [6-verify](6-verify/README.md) | a draft with three planted errors, the corrected draft, the log |
 
 Steps 2 to 6 each end with how the agents and models we tested did on that step. From step 3
-on, every step uses the same paper, He et al. 2025, one of the papers found in step 2.
+on, every step uses the same paper, He et al. 2025, one of the papers found in step 2; the
+synthesis adds three more papers from the same search.
 
 Everything was produced on 2026-12-07 by [tests/agent_test.sh](../../tests/agent_test.sh).
 The agents' files are kept exactly as they wrote them; only their names changed. In your

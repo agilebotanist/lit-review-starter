@@ -1,0 +1,156 @@
+# Step 5: synthesise a section from several summaries
+
+A summary reads one paper. An insight reads several summaries and says what they establish
+together: where they agree, where they seem to disagree and why, what nobody has done, and
+a draft paragraph for the chapter. It is the step that needs the most reasoning, and the
+one where the models we tested differed most.
+
+The prompt, the same for every model, is the one in [docs/use.md](../../use.md):
+
+> Synthesise section 2.5, then verify it.
+
+## The four papers
+
+Section 2.5 of the [example thesis](../1-topic/topic.md) is "AI vs human code": what to
+expect in RQ1. Four of the papers found in [step 2](../2-search/README.md) were summarised
+for it.
+
+| Key | Paper | What it found | Text in this folder |
+|---|---|---|---|
+| `he2025speed` | He et al., Speed at the Cost of Quality, MSR 2026, [arXiv:2511.04427](https://arxiv.org/abs/2511.04427) | Cursor adoption in 806 open-source repositories: complexity and warnings up, velocity up only briefly | [converted](../3-convert/he2025speed.md), [summary](../4-summarise/summary_opus.md) (CC BY 4.0) |
+| `cotroneo2025human` | Cotroneo et al., Human-Written vs. AI-Generated Code, ISSRE 2025, [arXiv:2508.21634](https://arxiv.org/abs/2508.21634) | 507,044 Python and Java functions: AI versions shorter, with lower cyclomatic complexity | [summary](summaries/cotroneo2025human.md) only |
+| `santamolison2025llm` | Santa Molison et al., Is LLM-Generated Code More Maintainable & Reliable Than Human-Written Code?, ESEM 2025, [arXiv:2508.00700](https://arxiv.org/abs/2508.00700) | GPT-4o against human Python solutions under SonarQube: far fewer bugs, mixed code smells | [converted](santamolison2025llm_converted.md), [summary](summaries/santamolison2025llm.md) (CC BY 4.0) |
+| `borg2026echoes` | Borg et al., Echoes of AI, Empirical Software Engineering 2026, [arXiv:2507.00788](https://arxiv.org/abs/2507.00788) | 151 developers in a Java experiment: code written with AI no harder for the next developer to evolve | [summary](summaries/borg2026echoes.md) only |
+
+Cotroneo et al. and Borg et al. are not under an open licence, so their converted text is
+not included. To check claims against them, download the PDFs from arXiv and convert them
+as in [step 3](../3-convert/README.md). The step 2 search gave He et al. the key
+`he2026cursor`; from step 3 on the example calls it `he2025speed`.
+
+## How the files were made
+
+On 2026-12-07, in a copy of the starter with the example's `topic.md`, Claude Code on Opus
+5.5 summarised the three new papers with the phase 3 prompt ("Convert and summarise
+lit/pdfs/<key>.pdf with the full template, and score its relevance."): 3.5 to 6 minutes
+and $1.58 to $2.91 a paper at API prices. Borg et al. is 77 pages; the agent read it in
+pieces and kept notes in a file, as `AGENTS.md` says. Every number in the three summaries
+is on the page it cites.
+
+Then six agents and models ran the synthesis prompt on the same files, each in its own copy:
+
+| Agent and model | Insight | Verification log | Time | Turns | Tokens in (cached) / out | Cost |
+|---|---|---|---|---|---|---|
+| Claude Code (Opus 5.5) | [insight_opus.md](insight_opus.md) | [verification_opus.md](verification_opus.md) | 6 min | 60 | 4,517k (4,394k) / 39k | $2.65 at API prices |
+| agy (Gemini 4 Hydrogen High) | [insight_agy.md](insight_agy.md) | [verification_agy.md](verification_agy.md) | 3 min | not reported | 1,935k (1,801k) / 57k | Google AI plan |
+| Codex (GPT-6 Luna) | [insight_codex.md](insight_codex.md) | [verification_codex.md](verification_codex.md) | 2 min | 15 | 867k (794k) / 8k | free ChatGPT account |
+| pi + Inkling 2 Small (OpenRouter) | [insight_inkling2small.md](insight_inkling2small.md) | [verification_inkling2small.md](verification_inkling2small.md) | 1 min | 26 | 1,006k (945k) / 13k | $0.04 |
+| pi + DeepSeek V4.1 Flash (OpenRouter) | [insight_deepseek.md](insight_deepseek.md) | [verification_deepseek.md](verification_deepseek.md) | 3 min | 32 | 1,935k (1,865k) / 30k | $0.05 |
+| pi + GLM 5.3 Flash (OpenRouter) | [insight_glm.md](insight_glm.md) | [verification_glm.md](verification_glm.md) | 2 min | 15 | 452k (400k) / 17k | $0.02 |
+
+The files are kept as the agents wrote them. In each log, rows V1 to V38 were written while
+the summaries were made; the synthesis rows start at V39. Codex ran in its workspace
+sandbox (`-s workspace-write`): its grep checks ran, its CrossRef lookup was refused, and it
+logged the refusal (V46) instead of a match. agy ran with `--sandbox` and session settings
+that allowed the two CrossRef tools, the number check, `grep`, `ls` and `wc`, and reading
+and writing in its own folder.
+
+## What the checks can count
+
+[score_insights.py](score_insights.py) looks up every number in the paper the line cites,
+on the page it cites:
+
+| Insight | Words | Page citations | Numbers | Not in the paper the line cites | Wrong page | Log rows | Em-dashes |
+|---|---|---|---|---|---|---|---|
+| Opus | 1,866 | 46 | 37 | 0 | 0 | 37 | 0 |
+| agy | 1,835 | 23 | 74 | 0 | 0 | 17 | 0 |
+| Codex | 878 | 0 | 1 | 0 | 0 | 9 | 1 |
+| Inkling 2 Small | 1,339 | 1 | 23 | 1 | 0 | 19 | 1 |
+| DeepSeek V4.1 Flash | 1,073 | 18 | 10 | 0 | 0 | 26 | 0 |
+| GLM 5.3 Flash | 1,639 | 0 | 37 | 0 | 0 | 19 | 1 |
+
+Every number in every insight is in the papers, and every key is in `references.bib`. The
+one flag is Inkling's d = 0.66: right, but on a line that names He et al., while the number
+is Borg's. The page counts are the real difference. Codex and GLM cite no page at all and
+Inkling one, so their draft paragraphs cannot be checked against the papers without
+redoing the work; DeepSeek cites pages in its summary but names no paper on those lines.
+Codex gives almost no numbers either: nothing in it is wrong, and little in it can be
+checked. The em-dashes came from the insight template's own heading, since fixed.
+
+## What the checks cannot count
+
+An insight can have every number right and still miss what the papers mean together. We
+read the four papers for ten points a careful reader should reach, checked each against the
+paper, and looked for each one in the six insights.
+
+| # | Point | Where | Opus | agy | Codex | Inkling 2 Small | DeepSeek | GLM |
+|---|---|---|---|---|---|---|---|---|
+| 1 | The papers disagree about complexity mostly because they measure at different levels: generated functions are simpler, real repositories grow more complex | all four | yes | yes | yes | yes | yes | yes |
+| 2 | In He et al., codebase size absorbs most of the rise; with size controlled, Cursor still adds about 9% complexity | He, p. 8 | yes | half: the 9%, read as an inconsistency | no | no | no | half: the 9%, without the reason |
+| 3 | He et al.'s quality effects lose significance under the Callaway and Sant'Anna estimator (−10.49% and −3.80%) | He, p. 16 | yes | yes | yes, without the numbers | yes | yes, without the numbers | yes |
+| 4 | Borg et al.'s "more code with AI" holds for the mean only (642.74 against 216.41 added lines); the median is lower with AI (123 against 166) | Borg, p. 31 | yes | **overstated**: "nearly three times as many lines" | **overstated**: "greater code volume" | **overstated**: "added far more code" | not used | **overstated**: "three times as many added lines" |
+| 5 | He et al. give 25.1% and 25% for complexity in their discussion, against +41.64% in their own Table 2 | He, pp. 7, 10, 11 | yes | yes | no | no | no | half: "an internally inconsistent figure", not which |
+| 6 | "Complexity" is two metrics: He et al. measure SonarQube cognitive complexity, Cotroneo et al. cyclomatic | He, p. 5; Cotroneo, pp. 10-11 | half | half | no | half | half | half |
+| 7 | Borg et al.'s null result rules out large effects only: 80% power at d ≈ 0.66 | Borg, p. 19 | yes | yes | yes, without the number | yes | yes | yes |
+| 8 | Santa Molison et al.'s human baseline is competition code "prepared to be correct in the first place" | Santa Molison, p. 9 | no | no | no | yes | no | no |
+| 9 | None of the four measures Halstead effort or the Maintainability Index | all four | yes | yes | no | yes | yes | yes |
+| 10 | A cohort comparison cannot estimate a causal adoption effect, so He et al.'s design does not transfer | the thesis | yes | half: "an observational proxy" | yes | no | yes | no |
+| | Points reached (half counts half) | | 8.5 | 6.5 | 4 | 5.5 | 5.5 | 5.5 |
+| | Statements the papers do not support | | 0 | 3 | 1 | 1 | 1 | 1 |
+
+On point 4, Borg et al. themselves put the extra code down to "a handful of AI-assisted
+Task 1 participants" (p. 55): four added more than 2,000 lines each (p. 29), which lifts the
+mean while the median falls. Four of the six insights took the mean as the finding.
+
+"Half" on point 6 means the insight names both metrics correctly, but none says that the two
+numbers therefore cannot be compared. That was the point a student reviewer of our own
+insight had to make, and no model made it.
+
+The other unsupported statements: DeepSeek notes that Borg et al.'s complexity result comes
+from the phase where participants chose their condition (pp. 11, 16), then calls the same
+result "a controlled Java trial" in its draft paragraph; agy calls it "a controlled Java
+study" too, and lists He et al.'s 9% among the paper's "inconsistent complexity
+magnitudes", when it is the effect left once size is controlled, from a different model.
+
+Each route also found something of its own. Inkling found the competition baseline (point
+8); GLM that two of Cotroneo et al.'s three models produce more defective Python samples
+than humans (60.96% and 62.48% against 55.47%); DeepSeek and Codex that Borg et al.'s first
+phase is observational; Codex that the four papers measure distinct outcomes (structure,
+rule violations, correctness, maintenance), as a finding of its own. Opus labelled its own
+cross-paper reading as an inference that no single paper tests, and logged it as one (V74),
+rather than presenting it as a finding.
+
+## What this means for your review
+
+Every route was as accurate as Opus on numbers and quotes. In reasoning they reached
+between half and three quarters of what Opus reached, and all but Opus made at least one
+statement the papers do not support, in a file whose numbers all check out. That is the
+risk of this step: nothing mechanical flags it.
+
+- A synthesis is one run per chapter section, not per paper: five or six runs for a whole
+  review. If you can reach a stronger model for this step only, this is where it pays.
+- Whatever model writes it, read the insight against the summaries, and ask of every
+  contradiction: do they measure the same thing, at the same level, on the same kind of
+  code? And of every "more" or "less": in the mean, the median, or a few cases?
+- Ask for a page with every claim. An insight without pages cannot be verified, and
+  rewriting its draft paragraph means finding every source again.
+
+One run per model on one section is not a ranking; another section or another day may
+order them differently.
+
+## Check an insight yourself
+
+The mechanical table, from the root of the starter:
+
+```bash
+uv run docs/example/5-synthesise/score_insights.py
+```
+
+Without arguments it checks the numbers from He et al. and Santa Molison et al., whose text
+is in the repository, and counts the rest as not checked. With a folder holding all four
+converted papers as `<key>.md`, it checks them all.
+
+For a quote, search for a distinctive phrase of it in the converted paper:
+
+```bash
+grep -c "prepared to be correct in the first place" docs/example/5-synthesise/santamolison2025llm_converted.md
+```

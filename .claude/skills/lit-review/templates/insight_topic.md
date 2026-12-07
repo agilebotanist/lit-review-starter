@@ -1,4 +1,4 @@
-# Section <2.x> — <Topic>
+# Section <2.x>: <Topic>
 
 **Papers:** <N> | **Updated:** <YYYY-MM-DD>
 
@@ -35,9 +35,9 @@ and where does it stop?>
 
 ## Adopt, adapt, avoid
 
-**Adopt:** <method or construct> from `key` — <why it transfers>
-**Adapt:** <method> from `key` — <what has to change>
-**Avoid:** <approach> from `key` — <why it fails here>
+**Adopt:** <method or construct> from `key`: <why it transfers>
+**Adapt:** <method> from `key`: <what has to change>
+**Avoid:** <approach> from `key`: <why it fails here>
 
 ## Draft paragraph
 

@@ -95,7 +95,7 @@ a venue rank could only come from the model's memory or imagination.
 | Agent and model | Key results (of 10) | Words | Page citations | Numbers checked | Wrong page | Quotes | Quote problems | Rank given | Filled in from the blank topic |
 |---|---|---|---|---|---|---|---|---|---|
 | Claude Code (Opus 5.5) | 10 | 1,460 | 67 | 48 | 0 | 7 | none | "not checked" | nothing |
-| Claude Code (Sonnet 5.5) | 10 | 1,143 | 46 | 32 | 1 | 4 | none | "pending" | nothing |
+| Claude Code (Sonnet 5.5) | 10 | 1,143 | 46 | 32 | 0 | 4 | none | "pending" | nothing |
 | agy (Gemini 4 Hydrogen High) | 10 | 1,215 | 34 | 71 | 4 | 5 | none | "pending" | nothing |
 | opencode + DeepSeek V4.1 Flash | 10 | 1,158 | 45 | 28 | 1 | 5 | none | A* (wrong) | nothing |
 | opencode + Nemotron 3.5 Super VL | 10 | 1,077 | 38 | 34 | 0 | 4 | none | "not checked" | nothing |
@@ -131,7 +131,7 @@ Only the local Gemma 4 12B missed four (the GMM result, the sample, duplicated l
 robustness checks), in a summary a third as long as the others with five page citations.
 It still passed T3: the test checks that what is there is right, not that enough is there.
 
-**Page slips are common, and the number check finds them.** Five of fourteen summaries cite at
+**Page slips are common, and the number check finds them.** Four of fourteen summaries cite at
 least one number on the wrong page. Typical cases: agy cites the sample on "pp. 2, 4" and
 puts four counts from the appendix (p. 17) in the same sentence; Nemotron cites four
 numbers on p. 7 that are on p. 8. None of these is visible by reading the summary; all of

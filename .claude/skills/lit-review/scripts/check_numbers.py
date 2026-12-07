@@ -39,6 +39,8 @@ SOURCE_NUMBER = re.compile(r"(?<![\d.,])(\d+\.\d+%?|\d{1,3}(?:,\d{3})+%?|\d+%)")
 
 def pages_of(converted: str) -> dict[int, str]:
     """Page number -> page text as converted."""
+    # an italic number in the PDF may come out with its point in emphasis ("0*.*66"): join it
+    converted = re.sub(r"(?<=\d)[*_]*([.,])[*_]*(?=\d)", r"\1", converted)
     parts = MARKER.split(converted)  # [before, "1", page 1, "2", page 2, ...]
     pages = {0: parts[0]}
     for number, text in zip(parts[1::2], parts[2::2]):
