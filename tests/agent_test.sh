@@ -50,7 +50,7 @@ timed() {
     echo "        ($secs s · tokens not reported by $agent)"
   fi
   # a provider's rate limit or quota is not the model's failure: say so before the checks
-  if cat "$log" "$log.json" "$log.err" 2>/dev/null | grep -qiE "rate limit exceeded|FreeUsageLimitError|usage limit reached|quota exceeded|RESOURCE_EXHAUSTED|\b429\b"; then
+  if cat "$log" "$log.json" "$log.err" 2>/dev/null | grep -qiE "rate limit exceeded|FreeUsageLimitError|usage limit reached|quota exceeded|RESOURCE_EXHAUSTED|key limit exceeded|insufficient credits|\b429\b|\b402\b"; then
     echo "  LIMIT the provider refused requests (rate limit or quota): the FAILs below are not the model's; rerun after the reset"
     limited="$limited ${log%.log}"
     r=$(cat "$log" "$log.json" "$log.err" 2>/dev/null | grep -oE 'X-RateLimit-Reset[^0-9]*[0-9]{10,13}' | grep -oE '[0-9]{10,13}$' | head -1)
@@ -58,6 +58,10 @@ timed() {
     # opencode gives the wait in its error body instead: retryAfterMs (its free limit resets daily)
     ms=$(cat "$log" "$log.json" "$log.err" 2>/dev/null | grep -oE 'retryAfterMs[^0-9]{0,6}[0-9]+' | grep -oE '[0-9]+$' | head -1)
     [ -z "$r" ] && [ -n "$ms" ] && reset=$(( $(date +%s) + ms / 1000 ))
+  elif [ "$(echo $u | wc -w)" -eq 4 ] && [ "$(echo $u | awk '{print $1}')" = 0 ]; then
+    # no token reached the model: a refused key, a provider error, not the model's answer
+    echo "  LIMIT the provider returned no answer (0 tokens; see $log): the FAILs below are not the model's; rerun"
+    limited="$limited ${log%.log}"
   elif [ ! -s "$log" ]; then  # pi exits silently when a request overflows the context window
     warn "the agent printed nothing: context overflow or a model error? (see $log, .sessions/)"
   fi

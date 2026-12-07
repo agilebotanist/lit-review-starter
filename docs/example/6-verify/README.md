@@ -29,7 +29,7 @@ removed. [The number check on the corrected draft](check_after.txt) is clean.
 A log is the file you trust without rereading, so a false row does the most harm. In one
 run, a local model logged `grep -n "41.64"` as "verbatim, line 59", a command it never ran;
 line 59 says "41%". [That log](../4-summarise/models/verification_gemma.md) and what went wrong are in
-[the step 4 comparison](../4-summarise/README.md#all-eight-models). Rerun one or two logged commands yourself and
+[the step 4 comparison](../4-summarise/README.md#all-the-models). Rerun one or two logged commands yourself and
 see if the line they name says what the row claims.
 
 ## How the agents did

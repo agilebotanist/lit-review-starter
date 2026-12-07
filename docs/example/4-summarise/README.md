@@ -49,18 +49,18 @@ uv run .claude/skills/lit-review/scripts/check_numbers.py lit/summaries/he2025sp
 ```
 
 It lists every number not found in the paper, every number found on another page than the
-one cited, and every rounding. [All ten models](#all-ten-models), below, shows how common the page slips are.
+one cited, and every rounding. [All the models](#all-the-models), below, shows how common the page slips are.
 
-## All ten models
+## All the models
 
 Every agent and model that passed the summary test wrote a summary of this paper with the
-same prompt; the other eight are in [models/](models/). Passing means the summary exists, has
+same prompt; the other ten are in [models/](models/). Passing means the summary exists, has
 page citations, and every number in it is in the paper. It does not say whether the summary
 is complete, whether its quotes are real, or whether it claims things nobody checked. This
 section compares the summaries on those points.
 
 All runs are from 2026-12-07, one run per model (Codex: its second run, after the first
-failed). One paper and one run each is not a benchmark: read the table as ten worked
+failed). One paper and one run each is not a benchmark: read the table as twelve worked
 examples of what can go right and wrong, not as a ranking of models.
 
 ### What was measured
@@ -100,6 +100,8 @@ a venue rank could only come from the model's memory or imagination.
 | opencode + DeepSeek V4.1 Flash | 10 | 1,158 | 45 | 28 | 1 | 5 | none | A* (wrong) | nothing |
 | opencode + Nemotron 3.5 Super VL | 10 | 1,077 | 38 | 34 | 0 | 4 | none | "not checked" | nothing |
 | opencode + Hy4 Flash | 10 | 1,179 | 76 | 33 | 0 | 4 | none | "not stated in the converted text" | nothing |
+| pi + OpenRouter + DeepSeek V4.1 Flash | 10 | 1,323 | 64 | 29 | 0 | 5 | none | "not stated in the paper" | nothing |
+| pi + OpenRouter + Hy4 Flash | 10 | 1,117 | 30 | 41 | 0 | 3 | 1: cut to a fragment, words verbatim | "not classified" | nothing |
 | Codex (GPT-6 Luna) | 10 | 955 | 24 | 16 | 0 | 2 | 1: words added inside the quote | "not assessed" | nothing |
 | pi + Inkling 2 Small | 10 | 1,244 | 38 | 41 | 1 | 8 | none | A (right, no source) | nothing |
 | pi + Nemotron 3 Ultra | 10 | 1,553 | 43 | 30 | 4 | 12 | 4: parts left out, no ellipsis | A* (wrong) | relevance 5, 5, 5, 4 and verdict HIGH |
@@ -111,6 +113,8 @@ The summaries: [Opus](summary_opus.md),
 [DeepSeek](models/opencode-deepseek-v4.1-flash.md),
 [Nemotron 3.5 Super VL](models/opencode-nemotron-3.5-super-vl.md),
 [Hy4 Flash](models/opencode-hy4-flash.md),
+[DeepSeek on OpenRouter](models/openrouter-deepseek-v4.1-flash.md),
+[Hy4 Flash on OpenRouter](models/openrouter-hy4-flash.md),
 [Codex](models/codex-gpt-6-luna.md),
 [Inkling 2 Small](models/pi-inkling-2-small.md),
 [Nemotron](summary_nemotron.md),
@@ -118,12 +122,12 @@ The summaries: [Opus](summary_opus.md),
 
 ### What the table shows
 
-**Coverage did not separate the cloud models.** Nine of ten named all ten key results.
+**Coverage did not separate the cloud models.** Eleven of twelve named all ten key results.
 Only the local Gemma 4 12B missed four (the GMM result, the sample, duplicated lines, the
 robustness checks), in a summary a third as long as the others with five page citations.
 It still passed T3: the test checks that what is there is right, not that enough is there.
 
-**Page slips are common, and the number check finds them.** Five of ten summaries cite at
+**Page slips are common, and the number check finds them.** Five of twelve summaries cite at
 least one number on the wrong page. Typical cases: agy cites the sample on "pp. 2, 4" and
 puts four counts from the appendix (p. 17) in the same sentence; Nemotron cites four
 numbers on p. 7 that are on p. 8. None of these is visible by reading the summary; all of
@@ -178,7 +182,24 @@ the same model logged six checks, each with the right line and page.
 
 ### In short
 
-The strongest summaries (Opus, Sonnet, Codex, Inkling 2 Small, DeepSeek, agy) are close on
+**Reading depth is a separate question, and only reading the paper answers it.** Two
+points sit outside the main text. In the appendix (pp. 15-16) one of the three estimators
+gives negative, non-significant quality effects; and the discussion (p. 10) gives the
+complexity effect as 25.1% where Table 2 says 41.64%. Of five strong summaries:
+
+| Summary | Estimator caveat (pp. 15-16) | 25.1% against 41.64% | Sample sizes 806/1,380 against 801/1,172 |
+|---|---|---|---|
+| Claude Code (Opus 5.5) | yes | yes | called a discrepancy |
+| agy (Gemini 4 Hydrogen High) | yes | yes | both given, no comment |
+| pi + OpenRouter + DeepSeek V4.1 Flash | yes | no | both given, no comment |
+| pi + OpenRouter + Hy4 Flash | yes | yes | not mentioned |
+| Codex (GPT-6 Luna) | no (cites no page after 12) | yes | not mentioned |
+
+A miss leaves nothing wrong on the page, so no script flags it. The models at a cent or
+three a paper read as deep as the paid plans here; one paper and one run each is not enough
+to rank them.
+
+The strongest summaries (Opus, Sonnet, Codex, Inkling 2 Small, DeepSeek, Hy4, agy) are close on
 content; they differ in page slips, quote discipline and whether they admit what they did
 not check. The weak ones look just as tidy. What separated them was three checks anyone can
 run: `check_numbers.py` for numbers and pages, a search for each quote, and reading the

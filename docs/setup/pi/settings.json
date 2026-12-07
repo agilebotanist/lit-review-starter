@@ -1,0 +1,10 @@
+{
+  "compaction": {
+    "modelOverrides": {
+      "local/local-model": {
+        "reserveTokens": 8192,
+        "keepRecentTokens": 8000
+      }
+    }
+  }
+}
