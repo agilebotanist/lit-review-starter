@@ -70,13 +70,31 @@ Use a plan, not an API key: at API prices Claude Code reported about $1.15 a pap
 Sonnet and $1.50 on Opus, so $110 to $150 for the review. We have not measured how many
 papers one Claude Pro window holds.
 
-OpenRouter's one-time $10 of credit is the best value we found. It lifts the free models
-from 50 to 1,000 requests a day (a summary takes 20 to 30), and it pays for cheap models at
-list price: one paper (test T3) was billed $0.01 on Hy4 Flash, $0.03 on DeepSeek V4.1 Flash
-and Inkling 2 Small, and $0.06 on GLM 5.3 Flash, because most input tokens are the same context sent again on
-every turn, served from cache at a tenth of the price or less. OpenRouter has no free
-DeepSeek model. opencode's free models need no account, but allow about one paper a day per
-model, and its [Go plan](https://opencode.ai/docs/go/) ($10 a month) gives less than the
-one-time credit: we do not recommend it for a review.
+## OpenRouter: spend the $10, skip the free models
+
+OpenRouter's free tier is not worth planning a review around. Models whose id ends in
+`:free` allow 50 requests a day, and one summarised paper takes 20 to 30: about one paper a
+day. The free models were also the weaker ones in our tests. Both Nemotron models passed 4
+of 5: in one run Nemotron 3 Ultra reported that a DOI "does not exist in CrossRef" (it
+does), and Nemotron 3.5 Super VL ran out the 15-minute limit on the verification test,
+which Inkling 2 Small finished in half a minute. The free list changes often: on 2026-12-07
+it held Nemotron and Gemma, and no Qwen or DeepSeek. Free providers may also log what you
+send.
+
+A one-time $10 of credit lifts the free models to 1,000 requests a day, but the same credit
+pays for paid models that did better. One paper (test T3) was billed $0.01 on Hy4 Flash,
+$0.03 on DeepSeek V4.1 Flash and Inkling 2 Small, and $0.06 on GLM 5.3 Flash, and all four
+passed all five tests. A paper stays this cheap because most input tokens are the same
+context sent again on every turn, served from cache at a tenth of the price or less: of
+Inkling 2 Small's 963k input tokens over the five tests, 847k came from cache. $10 covers a
+whole review with room for reruns.
+
+Two things to check on the key at [openrouter.ai/keys](https://openrouter.ai/keys): its
+spending limit (a key capped at $0 is refused with "Key limit exceeded"), and that the model
+id you give pi has no `:free` suffix.
+
+opencode's free models need no account, but allow about one paper a day per model, and its
+[Go plan](https://opencode.ai/docs/go/) ($10 a month) gives less than OpenRouter's one-time
+credit: we do not recommend it for a review.
 
 Money buys speed and fewer waits, not correctness. Every route still needs the checks.
