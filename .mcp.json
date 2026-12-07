@@ -3,7 +3,11 @@
     "paper_search_server": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["paper-search-mcp"],
+      "args": [
+        "--with",
+        "mcp<2",
+        "paper-search-mcp"
+      ],
       "env": {
         "SEMANTIC_SCHOLAR_API_KEY": "${SEMANTIC_SCHOLAR_API_KEY:-}"
       }

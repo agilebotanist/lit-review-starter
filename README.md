@@ -25,9 +25,10 @@ No budget? Two free routes, both rate-limited and both liable to change:
 - opencode with its OpenCode Zen provider, which offers some models free, among them
   DeepSeek V4 Flash (`deepseek-v4-flash-free`), "for a limited time"; sign-up asks for
   billing details. See [Zen](https://opencode.ai/docs/zen).
-- A free [OpenRouter](https://openrouter.ai/) account and its `:free` models (DeepSeek,
-  Qwen and others), in opencode or pi. Expect about 20 requests a minute and 50 a day, and
-  one paper converted and summarised can take dozens.
+- A free [OpenRouter](https://openrouter.ai/) account and its `:free` models, in opencode
+  or pi. The free list changes often (on 2026-12-07: NVIDIA Nemotron, Google Gemma and
+  others, no Qwen or DeepSeek). Expect about 20 requests a minute and 50 a day, and one
+  paper converted and summarised can take dozens.
 
 Free providers may log or train on what you send: keep unpublished results and your
 supervisor's comments out of it. A weaker model makes more mistakes, so the checks below
@@ -47,17 +48,60 @@ up DOIs.
    | Agent | Reads | Connect paper-search MCP |
    |---|---|---|
    | Claude Code (`claude`) | `CLAUDE.md`, which imports `AGENTS.md` | already in `.mcp.json`: approve it on first run; `/mcp` shows it |
-   | Codex (`codex`) | `AGENTS.md` | `codex mcp add paper_search_server -- uvx paper-search-mcp` |
-   | opencode | `AGENTS.md`, and the skill in `.claude/skills/` | in `opencode.json`: `"mcp": {"paper_search_server": {"type": "local", "command": ["uvx", "paper-search-mcp"]}}` (check the [MCP docs](https://opencode.ai/docs/mcp-servers) for your version) |
-   | Antigravity CLI (`agy`) | `AGENTS.md` | add the same `uvx paper-search-mcp` command to its `mcp_config.json`; `/mcp` shows it |
-   | pi | `AGENTS.md` | `pi mcp add paper_search_server -l -- uvx paper-search-mcp` (writes `.pi/mcp.json`, read once you trust the project); `pi mcp list` shows it |
+   | Codex (`codex`) | `AGENTS.md` | `codex mcp add paper_search_server -- uvx --with "mcp<2" paper-search-mcp` |
+   | opencode | `AGENTS.md`, and the skill in `.claude/skills/` | in `opencode.json`: `"mcp": {"paper_search_server": {"type": "local", "command": ["uvx", "--with", "mcp<2", "paper-search-mcp"]}}` (check the [MCP docs](https://opencode.ai/docs/mcp-servers) for your version) |
+   | Antigravity CLI (`agy`) | `AGENTS.md` | `.agents/mcp_config.json` with the same `mcpServers` entry as `.mcp.json` (`agy mcp list` shows only global servers, not this file) |
+   | pi | `AGENTS.md` | `pi mcp add paper_search_server -l -- uvx --with "mcp<2" paper-search-mcp` (writes `.pi/mcp.json`; start `pi` once and trust the project, then `pi mcp list` shows it) |
    | DeepSeek harnesses (Deep Code, Reasonix, Whale, ...) | `AGENTS.md` in most | their own MCP config, same command |
+
+   The `--with "mcp<2"` pin is needed since MCP's Python SDK 2.x (December 2026):
+   paper-search-mcp does not start without it. Drop it once the package is updated.
 
    Every agent gets the same rules from `AGENTS.md`, and `AGENTS.md` sends it to the
    workflow in `.claude/skills/lit-review/SKILL.md`. Check that it did: ask "Which rules
    do you follow for lit/?" before the first task.
 3. Optional: a free [Semantic Scholar API key](https://www.semanticscholar.org/product/api)
    in the environment variable `SEMANTIC_SCHOLAR_API_KEY` avoids rate limits.
+
+## pi with a free model
+
+[pi](https://pi.dev/) is a small open-source agent that works with many model providers.
+Tested on 2026-12-07 with pi 1.8 and a free NVIDIA key:
+
+1. Install it, or run it through `npx` without installing:
+   `npm install -g @earendil-works/pi-coding-agent`
+2. Get a free key, no card needed:
+   - NVIDIA: sign in at [build.nvidia.com](https://build.nvidia.com), open any model,
+     **Get API Key**. About 40 requests a minute.
+   - OpenRouter: [openrouter.ai/keys](https://openrouter.ai/keys). Use models whose id ends
+     in `:free`; about 50 requests a day.
+3. Save the key in pi, not in a file in your repository:
+   `pi auth login nvidia --api-key` (or `openrouter`)
+4. Pick a model: `pi --list-models nvidia` or `pi --list-models openrouter`. Neither
+   offered a free Qwen or DeepSeek model on 2026-12-07; `tests/README.md` lists the
+   models that passed the tests.
+5. Connect paper-search MCP (table above), start `pi --model <provider/model>` in your
+   repository and trust it when asked.
+
+## Check your setup
+
+Before the first real task, and again after copying the files into your thesis repository:
+
+```bash
+bash tests/check_setup.sh                 # no model needed: tools, files, paper-search MCP
+bash tests/agent_test.sh <agent> [model]  # three real tasks with your agent, checked by grep
+```
+
+`agent_test.sh` asks your agent to quote the rules, look up a DOI through paper-search MCP,
+and convert and summarise an open arXiv paper. It then checks the answers and files itself:
+the CrossRef record, page markers, page citations, every number in the summary against the
+paper, and dates the agent could not have checked. `TESTS="t1 t2"` gives a quick run
+without the summary. Run it from a plain terminal. Details and the results for the agents
+and models tested so far: [tests/README.md](tests/README.md).
+
+The tests show what reading your own files is for. On 2026-12-07 a free model got every
+number and page right, and still invented research questions and a "checked on" date that
+no tool had produced.
 
 ## Use it, phase by phase
 
