@@ -195,6 +195,11 @@ too: a claim without a page cannot be checked, and the student who rewrites the 
 has to find every source again. A consensus needs at least two papers that say it; one
 paper is a finding, not a consensus.
 
+In Contradictions, give each side's metric and tool, level and design, and answer "Same
+measure?". Two results on different metrics or at different levels are not yet a
+contradiction. Without this column no model we tested noticed that two "complexity"
+results were different metrics; with it, every one did.
+
 The insight file ends with a draft paragraph for the chapter. That paragraph is the point
 of the whole pipeline.
 
@@ -226,7 +231,9 @@ cheapest and most deterministic first:
    - Supported? Does each consensus rest on two papers that really say it?
    It flags; it does not certify. Log each flag and what was done about it.
    Synthesis is where the models we tested differed most: every number was right in all
-   of them, the reasoning was not (`docs/example/5-synthesise/` in the starter).
+   of them, the reasoning was not (`docs/example/5-synthesise/` in the starter). In that
+   test a cheap reviewer found most mean-for-median and design errors for a few cents,
+   but rarely a metric mismatch; two reviewers from different vendors found more than one.
 3. **The student** judges whether the source supports the argument, and signs off.
 
 One line per claim, one fact per line: id, claim, source key, result (grep: verbatim / partial / not found; DOI: match / mismatch),

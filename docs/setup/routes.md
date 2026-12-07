@@ -31,9 +31,11 @@ account to use, put $10 of credit on OpenRouter and run pi with DeepSeek V4.1 Fl
 Flash, or Inkling 2 Small for speed: on our example paper they read about as deep as Claude Code (see
 [4-summarise](../example/4-summarise/README.md)). Setting up pi: [pi/](pi/README.md).
 Synthesis is different: on four papers, every model got the numbers right, but the cheap
-ones reached about two thirds of Opus's reasoning and each overstated one finding (see
-[5-synthesise](../example/5-synthesise/README.md)). It is one run per chapter section, so
-that is the step where a stronger model pays.
+ones reached about two thirds of Opus's reasoning, and every model, Opus included,
+overstated at least one finding (see [5-synthesise](../example/5-synthesise/README.md)). It
+is one run per chapter section, so that is the step where a stronger model pays. A review
+of the insight by a cheap model from another vendor costs a few cents and caught most of
+those overstatements.
 
 ## How far the free routes go
 

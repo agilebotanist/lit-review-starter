@@ -24,9 +24,14 @@ and where does it stop?>
 
 ## Contradictions
 
-| Issue | Position A | Position B | This thesis |
-|---|---|---|---|
-| <where they disagree> | `p1`: <claim> | `p2`: <claim> | <which side, and why> |
+For each side, write what was measured: the metric and tool, the level (function, file,
+repository, developer) and the design (randomised experiment, observational study or
+phase, benchmark). Two results that do not measure the same thing at the same level are
+not yet a contradiction: say what differs in "Same measure?".
+
+| Issue | A: finding (metric, level, design) | B: finding (metric, level, design) | Same measure? | This thesis |
+|---|---|---|---|---|
+| <where they seem to disagree> | `p1`: <claim> (<metric>, <level>, <design>, p. N) | `p2`: <claim> (<metric>, <level>, <design>, p. N) | yes / no: <what differs> | <which side, and why> |
 
 ## Gaps
 
