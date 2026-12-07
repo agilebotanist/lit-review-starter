@@ -50,7 +50,7 @@ timed() {
     echo "        ($secs s · tokens not reported by $agent)"
   fi
   # a provider's rate limit or quota is not the model's failure: say so before the checks
-  if cat "$log" "$log.json" "$log.err" 2>/dev/null | grep -qiE "rate limit exceeded|FreeUsageLimitError|usage limit reached|quota exceeded|RESOURCE_EXHAUSTED|key limit exceeded|insufficient credits|\b429\b|\b402\b"; then
+  if cat "$log" "$log.json" "$log.err" 2>/dev/null | grep -qiE "rate limit exceeded|FreeUsageLimitError|usage limit reached|quota exceeded|RESOURCE_EXHAUSTED|key limit exceeded|insufficient credits|(status|code|http|error)[^0-9a-z]{0,12}(429|402)\b|\b(429|402) (too many|payment required)"; then
     echo "  LIMIT the provider refused requests (rate limit or quota): the FAILs below are not the model's; rerun after the reset"
     limited="$limited ${log%.log}"
     r=$(cat "$log" "$log.json" "$log.err" 2>/dev/null | grep -oE 'X-RateLimit-Reset[^0-9]*[0-9]{10,13}' | grep -oE '[0-9]{10,13}$' | head -1)

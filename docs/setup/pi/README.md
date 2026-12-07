@@ -40,16 +40,20 @@ and, less reliably, `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` and
 ## A cheap paid model
 
 With $10 of credit on OpenRouter, once, the same key runs paid models at list price. These
-passed all five tests in 4 to 9 minutes:
+passed all five tests in 2 to 9 minutes:
 
 | Model | One paper (test T3) | All five tests |
 |---|---|---|
 | `openrouter/tencent/hy4-flash` | $0.01 | $0.03, 9 min |
 | `openrouter/deepseek/deepseek-v4.1-flash` | $0.03 | $0.06, 3.5 min |
+| `openrouter/thinkingmachines/inkling-2-small` | $0.03 | $0.05, 2 min |
 | `openrouter/z-ai/glm-5.3-flash` | $0.06 | $0.09, 5 min |
 
 Check the key's spending limit on [openrouter.ai/keys](https://openrouter.ai/keys): a key
 capped at $0 is refused with "Key limit exceeded", and every request fails.
+
+`openrouter/thinkingmachines/inkling-2-mini` ($0.04 a paper) failed T3 on an invented date:
+the larger Inkling 2 Small cost less per paper because it used fewer tokens (616k against 768k).
 
 ## A local model
 

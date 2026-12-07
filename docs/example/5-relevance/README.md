@@ -43,6 +43,8 @@ reference is a judgement too, and it needs a page behind every score like the ag
 | [pi + Nemotron 3 Ultra](scored_nemotron.md) | 3 | 5 | 5 | 4 | 2 | 19 | CRITICAL | no |
 | [pi + OpenRouter + DeepSeek V4.1 Flash](scored_deepseek.md) | 3 | 5 | 4 | 5 | 3 | 20 | CRITICAL | no |
 | [pi + OpenRouter + Hy4 Flash](scored_hy4.md) | 3 | 4 | 3 | 4 | 3 | 17 | HIGH | yes |
+| [pi + OpenRouter + Inkling 2 Small](scored_inkling2small_openrouter.md) | 4 | 5 | 4 | 4 | 2 | 19 | CRITICAL | yes |
+| [pi + OpenRouter + Inkling 2 Mini](scored_inkling2mini_openrouter.md) | 3 | 5 | 4 | 5 | 2 | 19 | CRITICAL | yes |
 
 Every agent filed the paper under section 2.5 (all add 2.4), named RQ1, and left the rest
 of the summary alone. Every verdict follows from its own total. None scored a dimension more

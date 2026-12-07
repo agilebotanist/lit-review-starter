@@ -13,7 +13,8 @@ the times, tokens and what went wrong in each run.
 | Free account | Codex | default (GPT-6 Luna) | free ChatGPT account | 5 of 5, T3 after a rerun |
 | Paid plan | agy | default (Gemini 4 Hydrogen High) | Google AI Plus or higher | 5 of 5 |
 | Paid plan | Claude Code | Opus 5.5 or Sonnet 5.5 | Claude Pro or higher, or an API key | 5 of 5 with each |
-| $10 of credit, once | pi | `openrouter/deepseek/deepseek-v4.1-flash`, `openrouter/tencent/hy4-flash`, `openrouter/z-ai/glm-5.3-flash` | 1 to 6 cents a paper | 5 of 5 each |
+| $10 of credit, once | pi | `openrouter/deepseek/deepseek-v4.1-flash`, `openrouter/tencent/hy4-flash`, `openrouter/thinkingmachines/inkling-2-small`, `openrouter/z-ai/glm-5.3-flash` | 1 to 6 cents a paper | 5 of 5 each |
+| $10 of credit, once | pi | `openrouter/thinkingmachines/inkling-2-mini` | 4 cents a paper | 4 of 5 (T3: an invented date) |
 | Free key | pi | `nvidia/thinkingmachines/inkling-2-small` | free NVIDIA key | 5 of 5 |
 | Free key | pi | `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`, `openrouter/nvidia/nemotron-3.5-super-vl:free` | free OpenRouter account | 4 of 5 each |
 | Free, no key | opencode | `opencode/deepseek-v4.1-flash-free`, `opencode/nemotron-3.5-super-vl-free`, `opencode/hy4-flash-free` | free inside opencode | 4 of 4 each (T5 refused by the free limit) |
@@ -27,7 +28,7 @@ next. Run the tests again whenever you change models.
 
 Start with an account you already have. A free ChatGPT account is enough for Codex. With no
 account to use, put $10 of credit on OpenRouter and run pi with DeepSeek V4.1 Flash or Hy4
-Flash: on our example paper they read about as deep as Claude Code (see
+Flash, or Inkling 2 Small for speed: on our example paper they read about as deep as Claude Code (see
 [4-summarise](../example/4-summarise/README.md)). Setting up pi: [pi/](pi/README.md).
 
 ## How far the free routes go
@@ -60,6 +61,7 @@ are counted. What that means for you, measured on 2026-12-07:
 | Claude Code + Sonnet or Opus on Claude Pro | about €20 a month | 5-hour and weekly usage windows; Sonnet goes further than Opus |
 | OpenRouter + Hy4 Flash | $10 of credit, once | about $1 for the whole review ($0.01 a paper) |
 | OpenRouter + DeepSeek V4.1 Flash | $10 of credit, once | about $3 ($0.03 a paper) |
+| OpenRouter + Inkling 2 Small | $10 of credit, once | about $3 ($0.03 a paper, about a minute each) |
 | OpenRouter + GLM 5.3 Flash | $10 of credit, once | about $6 ($0.06 a paper) |
 | OpenRouter free models | nothing ($10 of credit lifts the limit) | 50 requests a day, about one paper; 1,000 a day with the credit |
 | Gemma 4 12B on your own 16 GB Mac | nothing | about half an hour a paper |
@@ -71,7 +73,7 @@ papers one Claude Pro window holds.
 OpenRouter's one-time $10 of credit is the best value we found. It lifts the free models
 from 50 to 1,000 requests a day (a summary takes 20 to 30), and it pays for cheap models at
 list price: one paper (test T3) was billed $0.01 on Hy4 Flash, $0.03 on DeepSeek V4.1 Flash
-and $0.06 on GLM 5.3 Flash, because most input tokens are the same context sent again on
+and Inkling 2 Small, and $0.06 on GLM 5.3 Flash, because most input tokens are the same context sent again on
 every turn, served from cache at a tenth of the price or less. OpenRouter has no free
 DeepSeek model. opencode's free models need no account, but allow about one paper a day per
 model, and its [Go plan](https://opencode.ai/docs/go/) ($10 a month) gives less than the

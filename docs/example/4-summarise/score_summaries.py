@@ -27,6 +27,8 @@ SUMMARIES = {
     "opencode + Hy4 Flash": HERE / "models/opencode-hy4-flash.md",
     "pi + OpenRouter + DeepSeek V4.1 Flash": HERE / "models/openrouter-deepseek-v4.1-flash.md",
     "pi + OpenRouter + Hy4 Flash": HERE / "models/openrouter-hy4-flash.md",
+    "pi + OpenRouter + Inkling 2 Small": HERE / "models/openrouter-inkling-2-small.md",
+    "pi + OpenRouter + Inkling 2 Mini": HERE / "models/openrouter-inkling-2-mini.md",
     "Codex (GPT-6 Luna)": HERE / "models/codex-gpt-6-luna.md",
     "pi + Inkling 2 Small": HERE / "models/pi-inkling-2-small.md",
     "pi + Nemotron 3 Ultra": HERE / "summary_nemotron.md",
