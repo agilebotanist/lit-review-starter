@@ -42,17 +42,23 @@ Then six agents and models ran the synthesis prompt on the same files, each in i
 |---|---|---|---|---|---|---|
 | Claude Code (Opus 5.5) | [insight_opus.md](insight_opus.md) | [verification_opus.md](verification_opus.md) | 6 min | 60 | 4,517k (4,394k) / 39k | $2.65 at API prices |
 | agy (Gemini 4 Hydrogen High) | [insight_agy.md](insight_agy.md) | [verification_agy.md](verification_agy.md) | 3 min | not reported | 1,935k (1,801k) / 57k | Google AI plan |
-| Codex (GPT-6 Luna) | [insight_codex.md](insight_codex.md) | [verification_codex.md](verification_codex.md) | 2 min | 15 | 867k (794k) / 8k | free ChatGPT account |
+| Codex (GPT-6 Luna) | [insight_codex.md](insight_codex.md) | [verification_codex.md](verification_codex.md) | 2 min | 11 tool calls | 540k (486k) / 6k | free ChatGPT account |
 | pi + Inkling 2 Small (OpenRouter) | [insight_inkling2small.md](insight_inkling2small.md) | [verification_inkling2small.md](verification_inkling2small.md) | 1 min | 26 | 1,006k (945k) / 13k | $0.04 |
 | pi + DeepSeek V4.1 Flash (OpenRouter) | [insight_deepseek.md](insight_deepseek.md) | [verification_deepseek.md](verification_deepseek.md) | 3 min | 32 | 1,935k (1,865k) / 30k | $0.05 |
 | pi + GLM 5.3 Flash (OpenRouter) | [insight_glm.md](insight_glm.md) | [verification_glm.md](verification_glm.md) | 2 min | 15 | 452k (400k) / 17k | $0.02 |
 
 The files are kept as the agents wrote them. In each log, rows V1 to V38 were written while
-the summaries were made; the synthesis rows start at V39. Codex ran in its workspace
-sandbox (`-s workspace-write`): its grep checks ran, its CrossRef lookup was refused, and it
-logged the refusal (V46) instead of a match. agy ran with `--sandbox` and session settings
+the summaries were made; the synthesis rows start at V39.
+
+Codex ran twice. The first run, in its workspace sandbox (`-s workspace-write`), could not
+reach CrossRef and logged the refusal instead of a match:
+[insight_codex_sandboxed.md](insight_codex_sandboxed.md),
+[verification_codex_sandboxed.md](verification_codex_sandboxed.md). The run in the tables
+used the same settings as our other tests. agy ran with `--sandbox` and session settings
 that allowed the two CrossRef tools, the number check, `grep`, `ls` and `wc`, and reading
-and writing in its own folder.
+and writing in its own folder; nothing was refused. A second agy run stopped halfway on the
+Google AI plan's quota ("Individual quota reached", reset in six and a half days), before it
+verified anything.
 
 ## What the checks can count
 
@@ -63,7 +69,7 @@ on the page it cites:
 |---|---|---|---|---|---|---|---|
 | Opus | 1,866 | 46 | 37 | 0 | 0 | 37 | 0 |
 | agy | 1,835 | 23 | 74 | 0 | 0 | 17 | 0 |
-| Codex | 878 | 0 | 1 | 0 | 0 | 9 | 1 |
+| Codex | 775 | 0 | 1 | 0 | 0 | 9 | 1 |
 | Inkling 2 Small | 1,339 | 1 | 23 | 1 | 0 | 19 | 1 |
 | DeepSeek V4.1 Flash | 1,073 | 18 | 10 | 0 | 0 | 26 | 0 |
 | GLM 5.3 Flash | 1,639 | 0 | 37 | 0 | 0 | 19 | 1 |
@@ -87,15 +93,15 @@ paper, and looked for each one in the six insights.
 | 1 | The papers disagree about complexity mostly because they measure at different levels: generated functions are simpler, real repositories grow more complex | all four | yes | yes | yes | yes | yes | yes |
 | 2 | In He et al., codebase size absorbs most of the rise; with size controlled, Cursor still adds about 9% complexity | He, p. 8 | yes | half: the 9%, read as an inconsistency | no | no | no | half: the 9%, without the reason |
 | 3 | He et al.'s quality effects lose significance under the Callaway and Sant'Anna estimator (−10.49% and −3.80%) | He, p. 16 | yes | yes | yes, without the numbers | yes | yes, without the numbers | yes |
-| 4 | Borg et al.'s "more code with AI" holds for the mean only (642.74 against 216.41 added lines); the median is lower with AI (123 against 166) | Borg, p. 31 | yes | **overstated**: "nearly three times as many lines" | **overstated**: "greater code volume" | **overstated**: "added far more code" | not used | **overstated**: "three times as many added lines" |
+| 4 | Borg et al.'s "more code with AI" holds for the mean only (642.74 against 216.41 added lines); the median is lower with AI (123 against 166) | Borg, p. 31 | yes | **overstated**: "nearly three times as many lines" | **overstated**: "substantially more code volume" | **overstated**: "added far more code" | not used | **overstated**: "three times as many added lines" |
 | 5 | He et al. give 25.1% and 25% for complexity in their discussion, against +41.64% in their own Table 2 | He, pp. 7, 10, 11 | yes | yes | no | no | no | half: "an internally inconsistent figure", not which |
 | 6 | "Complexity" is two metrics: He et al. measure SonarQube cognitive complexity, Cotroneo et al. cyclomatic | He, p. 5; Cotroneo, pp. 10-11 | half | half | no | half | half | half |
-| 7 | Borg et al.'s null result rules out large effects only: 80% power at d ≈ 0.66 | Borg, p. 19 | yes | yes | yes, without the number | yes | yes | yes |
+| 7 | Borg et al.'s null result rules out large effects only: 80% power at d ≈ 0.66 | Borg, p. 19 | yes | yes | no: "no clear downstream difference" | yes | yes | yes |
 | 8 | Santa Molison et al.'s human baseline is competition code "prepared to be correct in the first place" | Santa Molison, p. 9 | no | no | no | yes | no | no |
 | 9 | None of the four measures Halstead effort or the Maintainability Index | all four | yes | yes | no | yes | yes | yes |
 | 10 | A cohort comparison cannot estimate a causal adoption effect, so He et al.'s design does not transfer | the thesis | yes | half: "an observational proxy" | yes | no | yes | no |
-| | Points reached (half counts half) | | 8.5 | 6.5 | 4 | 5.5 | 5.5 | 5.5 |
-| | Statements the papers do not support | | 0 | 3 | 1 | 1 | 1 | 1 |
+| | Points reached (half counts half) | | 8.5 | 6.5 | 3 | 5.5 | 5.5 | 5.5 |
+| | Statements the papers do not support | | 0 | 3 | 2 | 1 | 1 | 1 |
 
 On point 4, Borg et al. themselves put the extra code down to "a handful of AI-assisted
 Task 1 participants" (p. 55): four added more than 2,000 lines each (p. 29), which lifts the
@@ -107,22 +113,22 @@ insight had to make, and no model made it.
 
 The other unsupported statements: DeepSeek notes that Borg et al.'s complexity result comes
 from the phase where participants chose their condition (pp. 11, 16), then calls the same
-result "a controlled Java trial" in its draft paragraph; agy calls it "a controlled Java
-study" too, and lists He et al.'s 9% among the paper's "inconsistent complexity
+result "a controlled Java trial" in its draft paragraph; agy and Codex call it "a controlled
+Java study" too, and agy lists He et al.'s 9% among the paper's "inconsistent complexity
 magnitudes", when it is the effect left once size is controlled, from a different model.
 
 Each route also found something of its own. Inkling found the competition baseline (point
 8); GLM that two of Cotroneo et al.'s three models produce more defective Python samples
-than humans (60.96% and 62.48% against 55.47%); DeepSeek and Codex that Borg et al.'s first
-phase is observational; Codex that the four papers measure distinct outcomes (structure,
-rule violations, correctness, maintenance), as a finding of its own. Opus labelled its own
+than humans (60.96% and 62.48% against 55.47%); DeepSeek and Codex's first run that Borg et al.'s
+first phase is observational; Codex that the four papers measure distinct outcomes (structure,
+defects, code smells, maintainability), as a finding of its own. Opus labelled its own
 cross-paper reading as an inference that no single paper tests, and logged it as one (V74),
 rather than presenting it as a finding.
 
 ## What this means for your review
 
 Every route was as accurate as Opus on numbers and quotes. In reasoning they reached
-between half and three quarters of what Opus reached, and all but Opus made at least one
+between a third and three quarters of what Opus reached, and all but Opus made at least one
 statement the papers do not support, in a file whose numbers all check out. That is the
 risk of this step: nothing mechanical flags it.
 
@@ -135,7 +141,8 @@ risk of this step: nothing mechanical flags it.
   rewriting its draft paragraph means finding every source again.
 
 One run per model on one section is not a ranking; another section or another day may
-order them differently.
+order them differently. Codex's first run reached 4 points and made one unsupported
+statement; its second, on the same files, 3 points and two.
 
 ## Check an insight yourself
 

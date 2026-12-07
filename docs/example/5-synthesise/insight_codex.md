@@ -1,52 +1,52 @@
-# Section 2.5 — AI vs human code
+# Section 2.5 — AI-assisted versus human-written code quality
 
 **Papers:** 4 | **Updated:** 2026-12-07
 
 ## Summary
 
-Comparisons of isolated AI-generated functions and benchmark solutions tend to find compact outputs with fewer structural complexity measures or fewer static-analysis defects. In Python and Java functions generated from existing signatures and docstrings, Cotroneo et al. report lower mean lines of code and cyclomatic complexity for the AI systems. Santa Molison et al. find fewer detected bugs in GPT-4o solutions to Python programming problems, but code-smell and fix-effort results vary by prompting strategy and task difficulty. These results set a plausible function-level expectation, but neither study observes developers using assistants in ordinary repositories, and their quality measures do not establish that the generated solutions are functionally equivalent or representative of student projects.
+Evidence does not support one general quality direction for AI code. In paired function-level comparisons, `cotroneo2025human` finds AI-generated Python and Java functions shorter and less complex on average than human functions, while also finding different defect profiles and more vulnerabilities in some categories. `santamolison2025llm` likewise finds fewer detected bugs in GPT-4o solutions to Python programming problems, but code-smell results vary by task difficulty and prompting method. These studies generate isolated solutions or benchmark functions; they do not observe how developers integrate and revise AI output in repositories.
 
-Evidence closer to development practice does not support a single direction. He et al.'s matched difference-in-differences analysis associates Cursor adoption with persistent increases in project-level static-analysis warnings and code complexity, although estimates vary across estimators and the study concerns open-source repositories. Borg et al.'s controlled Java experiment finds no detectable downstream maintainability penalty in its underpowered hand-off trial; its earlier observational phase finds fewer complexity-rule violations alongside greater code volume and more style issues. Taken together, the studies suggest that unit of analysis, tool generation, developer editing, code volume, and evaluation context shape the measured result. For this thesis, the cohort comparison can test whether repository-level Python metrics shifted over time, but the literature does not justify treating any direction as settled or interpreting cohort year as individual AI use.
+Studies closer to development practice give a more mixed picture. The Java experiment in `borg2026echoes` finds fewer complexity-rule violations in AI-assisted solutions, alongside more surface-level style issues and substantially more code volume, while its randomized hand-off phase finds no clear downstream maintainability difference. At project level, `he2025speed` associates Cursor adoption with higher static-analysis warnings and complexity, but its quality estimates vary across difference-in-differences estimators. Differences in unit of analysis, tool generation, task, language and quality measure plausibly explain why these findings need not agree. For this thesis, they motivate measuring repository-level structural metrics across cohorts while treating cohort year as an indirect proxy, not a direct measure of AI authorship.
 
 ## Key papers
 
 | Key | Contribution | Weight |
 |---|---|---|
-| `cotroneo2025human` | Large-scale function comparison with Python lines of code and cyclomatic complexity; no inferential tests. | HIGH |
-| `santamolison2025llm` | Python benchmark comparison with statistical tests; bug results favor generated solutions while maintainability indicators are mixed. | HIGH |
-| `he2025speed` | Repository-level observational adoption study; reports increases in complexity and static-analysis warnings after Cursor adoption. | HIGH |
-| `borg2026echoes` | Controlled Java hand-off experiment with null downstream results and an observational code comparison. | HIGH |
+| `cotroneo2025human` | Large generated-versus-human function comparison; Python and structural metrics included, but no inferential testing. | HIGH |
+| `santamolison2025llm` | Python benchmark comparison; mixed maintainability signals and a usable nonparametric test precedent. | HIGH |
+| `borg2026echoes` | Controlled Java evidence separating code-level observations from downstream evolution. | HIGH |
+| `he2025speed` | Longitudinal repository-level Cursor adoption study, with estimator-sensitive quality effects. | MED |
 
 ## Consensus
 
 | Finding | Papers | Confidence |
 |---|---|---|
-| Quality conclusions depend on what is measured: structural complexity, rule violations, functional correctness, and downstream maintainability are distinct outcomes. | `cotroneo2025human`, `santamolison2025llm`, `he2025speed`, `borg2026echoes` | high |
-| Results from generated benchmark code cannot by themselves predict the quality of developer-edited code in repositories. | `cotroneo2025human`, `santamolison2025llm`, `he2025speed`, `borg2026echoes` | medium |
+| Quality depends on the measure: functional defect, code smell, complexity and repository-level maintainability do not move as one outcome. | `cotroneo2025human`, `santamolison2025llm`, `borg2026echoes`, `he2025speed` | medium |
+| Evaluation context matters: benchmark-generated functions and controlled tasks do not directly establish effects in evolving repositories. | `cotroneo2025human`, `santamolison2025llm`, `borg2026echoes`, `he2025speed` | high |
 
 ## Contradictions
 
 | Issue | Position A | Position B | This thesis |
 |---|---|---|---|
-| Direction of structural quality change | `cotroneo2025human`: generated functions have lower mean NLOC and cyclomatic complexity than human functions. `borg2026echoes`: AI-assisted solutions have fewer PMD complexity violations in its observational phase. | `he2025speed`: repository-level code complexity increases after Cursor adoption. | Treat these as different levels and settings, not a direct replication conflict. Measure repository-level Python metrics and avoid a directional hypothesis stronger than the evidence supports. |
-| Whether AI code is more maintainable | `santamolison2025llm`: fewer detected bugs, but code smells and estimated fix effort vary by task and prompting strategy. | `borg2026echoes`: no detectable downstream maintainability difference in the controlled hand-off trial, with limited power; its observational phase also reports more code volume and style issues. | Separate reliability from structural metrics and interpret null tests with their power and measurement limits. |
+| Direction of structural quality | `cotroneo2025human` reports less function-level complexity in generated code; `borg2026echoes` reports fewer complexity violations in its AI-assisted Java solutions. | `he2025speed` reports higher project-level complexity after Cursor adoption; `santamolison2025llm` finds task-dependent code smells. | Treat these as different estimands and contexts. Compare the thesis's repository metrics by cohort, without assuming generated-function results predict repository-level shifts. |
+| Whether AI degrades maintainability | `borg2026echoes` finds no clear downstream difference in its randomized hand-off experiment. | `he2025speed` reports increased warnings and complexity, though its quality estimates depend on estimator choice. | Report the measure and design behind each result; do not claim a settled general effect. |
 
 ## Gaps
 
 | Gap | Which RQ it opens |
 |---|---|
-| Few studies measure repository-level Python structural metrics across real AI-adoption periods; function-generation benchmarks and Java experiments have limited transfer to student repositories. | RQ1 |
-| The available studies use heterogeneous outcomes and designs, so they do not establish whether cohort-year differences in this thesis should be statistically distinguishable. | RQ2 |
-| Cohort year is only a proxy for adoption in this study, and individual AI use is unobserved; prior comparisons cannot identify the AI contribution to any observed cohort shift. | RQ1, RQ2 |
+| Few studies connect Python structural metrics at repository level to changes over successive AI-adoption periods. Function benchmarks and a Cursor-specific adoption study do not directly describe student project cohorts. | RQ1 |
+| Existing comparisons use different quality tools and designs; benchmark studies may omit inferential tests, while repository studies use observational adoption proxies. | RQ2 |
+| The available literature does not observe individual AI use in the thesis cohorts, so year cannot identify which repositories were AI-assisted. | RQ1, RQ2 |
 
 ## Adopt, adapt, avoid
 
-**Adopt:** report distribution-aware group comparisons and effect sizes, following the comparative designs in `santamolison2025llm` and `borg2026echoes`; include an omnibus test and multiplicity handling appropriate to this thesis.
+**Adopt:** the explicit separation of structural complexity, defects and maintainability outcomes in `cotroneo2025human` and `borg2026echoes`.
 
-**Adapt:** use `cotroneo2025human` for a possible function-level expectation of lower size and cyclomatic complexity, but test it against repository-level metrics rather than assuming it transfers directly.
+**Adapt:** Mann-Whitney U with Cliff's delta from `santamolison2025llm` as a two-group precedent; use the thesis's planned omnibus and pairwise cohort procedures, including Holm correction, for its three cohorts.
 
-**Avoid:** treating static-analysis findings, bug counts, and maintainability as interchangeable, or describing cohort-year associations as causal effects of AI use.
+**Avoid:** inferring project-wide quality from isolated generated functions, or describing cohort differences as causal effects of AI use. The thesis observes year, not individual tool use.
 
 ## Draft paragraph
 
-> Empirical comparisons of AI-generated and human-written code report context-dependent quality differences. In function-level comparisons, AI-generated code has lower mean lines of code and cyclomatic complexity, while a Python benchmark study finds fewer detected bugs but mixed results for code smells and estimated repair effort (`cotroneo2025human`; `santamolison2025llm`). Evidence from development settings is less uniform: a repository-level study associates Cursor adoption with higher static-analysis warnings and code complexity (`he2025speed`), whereas a controlled Java hand-off experiment detects no downstream maintainability difference and its observational phase finds fewer complexity violations but more code volume and style issues (`borg2026echoes`). Differences in tool, task, unit of analysis, and outcome prevent a single quality direction from being assumed. The present study therefore compares repository-level Python metrics across cohorts and interprets cohort year as a proxy for adoption rather than an observed treatment.
+> Empirical comparisons of AI-assisted and human-written code report mixed quality outcomes across measures and settings. In function-level and programming-benchmark studies, AI-generated code can show lower structural complexity or fewer detected bugs, while code-smell findings vary with task and generation method (`cotroneo2025human`; `santamolison2025llm`). A controlled Java study found fewer complexity violations in AI-assisted solutions but no clear difference in downstream manual evolution, whereas a longitudinal study of Cursor adoption reported increases in project-level warnings and complexity whose estimates were sensitive to the estimator (`borg2026echoes`; `he2025speed`). These differences caution against transferring results from generated functions directly to repository-level Python metrics. The present study therefore compares structural measures across repository cohorts and interprets cohort year as a proxy for changing AI adoption rather than an observed treatment.

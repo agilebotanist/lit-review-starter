@@ -73,6 +73,9 @@ are counted. What that means for you, measured on 2026-12-07:
 Use a plan, not an API key: at API prices Claude Code reported about $1.15 a paper on
 Sonnet and $1.50 on Opus, so $110 to $150 for the review. We have not measured how many
 papers one Claude Pro window holds.
+Plans have quotas too: on 2026-12-07, after a day of our tests, agy on a Google AI plan
+stopped halfway through a synthesis with "Individual quota reached", to reset six and a half
+days later.
 
 ## OpenRouter: spend the $10, skip the free models
 
