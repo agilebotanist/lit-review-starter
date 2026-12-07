@@ -12,6 +12,11 @@ your thesis. Every step leaves a file you can open, search and check:
 To see what this looks like on a real paper, a good summary next to a weak one and a
 verified draft with its log, read [the worked example](docs/example/README.md).
 
+The method behind it is explained in [the slides](docs/slides/README.md), a 25-minute talk
+for thesis students (PDF).
+
+[![Cover of the slides](docs/slides/cover.png)](docs/slides/agent-assisted-literature-review.pdf)
+
 ## Your responsibility
 
 You are responsible for every claim and every reference in your thesis, whatever wrote the
