@@ -14,8 +14,10 @@ path.
   (writes `lit/converted/<file>.md` with `<!-- page N -->` before each page).
 - Read a converted paper a few pages at a time, never the whole file in one read:
   `grep -n '<!-- page' lit/converted/<file>.md` gives the line where each page starts;
-  read about three pages per step and note findings with their pages as you go. A whole
-  paper (20,000 to 40,000 tokens) can overflow a small model's context window.
+  read about three pages per step and append the findings, with their pages, to
+  `lit/summaries/<key>.notes.md` before reading on. Write the summary from that file. A
+  whole paper (20,000 to 40,000 tokens) can overflow a small model's context window, and
+  notes kept only in the conversation are lost when the agent compacts it.
 - Every finding and quote in a summary carries a page number. Before a summary is done,
   run `uv run .claude/skills/lit-review/scripts/check_numbers.py lit/summaries/<key>.md lit/converted/<file>.md`,
   fix or justify every number it flags, and log each in `lit/insights/verification.md`.

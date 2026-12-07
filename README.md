@@ -78,6 +78,7 @@ much you must check. What we ran on 2026-12-07 (details, times and tokens in
 | Free key | pi | `nvidia/thinkingmachines/inkling-2-small` | free NVIDIA key | 3 of 3 |
 | Free key | pi | `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` | free OpenRouter account | 1 of 3 |
 | Local | pi + llama.cpp | Inkling 2 Mini, 16k context | free, slow, nothing leaves your machine | 1 of 3 |
+| Local | pi + llama.cpp | Ternary Bonsai 2.5 27B, 32k context | free, slow, nothing leaves your machine | 2 of 3 |
 
 Start with an account you already have: a free ChatGPT or Google account is enough for
 Codex or agy, and opencode's free DeepSeek needs no account at all. Free quotas run out

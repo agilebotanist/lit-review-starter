@@ -118,10 +118,12 @@ Exit code 3 lists pages that could not be converted (usually scans).
 
 A converted paper is often 20,000 to 40,000 tokens. Read it a few pages at a time:
 `grep -n '<!-- page' lit/converted/paper.md` lists the line where each page starts; read
-about three pages (or 300 lines) per step, note each finding with its page number, and
-write the summary from those notes. A model with a large context window loses nothing by
-reading this way, and a model with a 16k or 32k window fails, often silently, when one
-read overflows it.
+about three pages (or 300 lines) per step, append each finding with its page number to
+`lit/summaries/<key>.notes.md`, and write the summary from that file. A model with a large
+context window loses nothing by reading this way. A model with a 16k or 32k window fails,
+often silently, when one read overflows it; and when the agent compacts a long
+conversation, notes kept only in the conversation are gone and the paper is read again.
+Notes in a file survive.
 
 
 `-o` takes a file path, not a directory. Passing a directory fails with `EISDIR`.
