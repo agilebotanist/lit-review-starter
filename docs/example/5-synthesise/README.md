@@ -147,7 +147,7 @@ Phase 5 of the skill ends with a review of the insight by a model from another v
 see what such a review finds, we gave each of the seven insights to each of the other
 routes, with the five questions the skill asks: same thing, mean or median, design, robust,
 supported ([review_prompt.md](review_prompt.md)). Each reviewer worked in a fresh copy of
-the example and listed problems only. The 32 reviews are in [reviews/](reviews/), named
+the example and listed problems only. The 35 reviews are in [reviews/](reviews/), named
 `<reviewer>--<insight>.md`.
 
 We counted, for each review, which of the insight's known unsupported statements it
@@ -162,18 +162,18 @@ were the randomised phase. Every flag counted was read against the paper.
 | pi + GLM 5.3 Flash | 6 | 14 of 25 | 4 of 4 | 5 of 5 | 0 of 6 | 3 min | $0.03 |
 | pi + Inkling 2 Small | 6 | 13 of 24 | 3 of 4 | 5 of 5 | 0 of 6 | 2 min | $0.05 |
 | Codex (GPT-6 Luna) | 6 | 11 of 26 | 2 of 4 | 3 of 5 | 3 of 6 | 1 min | free account |
-| pi + Hy4 Flash | 2 | 5 of 8 | 1 of 1 | 2 of 2 | 1 of 2 | 14 min | $0.02 |
+| pi + Hy4 Flash | 5 | 15 of 20 | 3 of 3 | 5 of 5 | 3 of 5 | 15 min | $0.02 |
 
-No route reviewed an insight from its own vendor, and agy was out of quota. Hy4 Flash
-reviewed two insights in the time the others reviewed six; its other reviews were still
-running when we wrote this.
+No route reviewed an insight from its own vendor, and agy was out of quota. Hy4 Flash took
+8 to 23 minutes a review, and its review of Inkling's insight stopped at our 30-minute
+limit without writing a file, so it has five.
 
 The cheap reviewers caught what the questions name. "Mean or median?" found the
 mean-driven "more code" and "more style issues" in most insights that made them, and
 "Design?" found almost every "controlled" label. "Same thing?" did not work as well: DeepSeek,
 GLM and Inkling did not flag that He et al.'s cognitive complexity and Cotroneo et al.'s
 cyclomatic complexity cannot be compared, in any of their 18 reviews. Opus did in all six,
-Codex in three, Hy4 in one of two ("These are not opposing results on one metric"). The
+Codex in three, Hy4 in three of five ("These are not opposing results on one metric"). The
 three that missed it did flag metric mismatches between other pairs of papers, such as
 Cotroneo et al.'s per-function cyclomatic complexity against Borg et al.'s PMD violation
 counts. The pair they passed over is the one every insight had already explained as a

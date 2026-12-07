@@ -233,7 +233,8 @@ cheapest and most deterministic first:
    Synthesis is where the models we tested differed most: every number was right in all
    of them, the reasoning was not (`docs/example/5-synthesise/` in the starter). In that
    test a cheap reviewer found most mean-for-median and design errors for a few cents,
-   but rarely a metric mismatch; two reviewers from different vendors found more than one.
+   but most of them missed a metric mismatch; two reviewers from different vendors found
+   more than one.
 3. **The student** judges whether the source supports the argument, and signs off.
 
 One line per claim, one fact per line: id, claim, source key, result (grep: verbatim / partial / not found; DOI: match / mismatch),
