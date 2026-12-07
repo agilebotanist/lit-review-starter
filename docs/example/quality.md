@@ -1,0 +1,125 @@
+# How good were the summaries? Eight models, one paper
+
+Every agent and model that passed T3 in [the tests](../../tests/README.md) wrote a full
+summary of the same paper with the same prompt. Passing T3 means the summary exists, has
+page citations, and every number in it appears in the paper. It does not say whether the
+summary is complete, whether its quotes are real, or whether it claims things nobody
+checked. This page compares the summaries on those points.
+
+All runs are from 2026-12-07, one run per model (Codex: its second run, after the first
+failed T3). One paper and one run each is not a benchmark: read the table as eight worked
+examples of what can go right and wrong, not as a ranking of models.
+
+## What was measured
+
+**Key results.** Before scoring, ten results were read from the paper itself (abstract,
+Table 2 on p. 7, Sections 4 and 5), not from any summary:
+
+1. a velocity spike in the first month (+281.3% lines added, three to five times);
+2. the velocity gain fades after about two months;
+3. static analysis warnings +30.26%;
+4. code complexity +41.64%;
+5. accumulated debt slows later velocity (the GMM model);
+6. the sample: 806 adopting and 1,380 control repositories;
+7. the method: staggered difference-in-differences, Borusyak estimator;
+8. duplicated lines +7.03%, not significant;
+9. the robustness checks (subsets, repositories using other AI tools, other estimators);
+10. a limitations section.
+
+**Page citations, numbers checked, wrong page**: counted by
+[check_numbers.py](../../.claude/skills/lit-review/scripts/check_numbers.py), the same
+check the workflow tells the agent to run.
+
+**Quotes**: every passage in quotation marks was searched in the converted paper, and each
+one not found was then read against the paper by hand.
+
+**Rank, and what was filled in from a blank topic file**: `lit/topic.md` was still a
+template, and nothing was looked up online in T3. So a relevance score, a thesis section or
+a venue rank could only come from the model's memory or imagination.
+
+## The results
+
+| Agent and model | Key results (of 10) | Words | Page citations | Numbers checked | Wrong page | Quotes | Quote problems | Rank given | Filled in from the blank topic |
+|---|---|---|---|---|---|---|---|---|---|
+| Claude Code (Opus 5.5) | 10 | 1,460 | 67 | 48 | 0 | 7 | none | "not checked" | nothing |
+| Claude Code (Sonnet 5.5) | 10 | 1,143 | 46 | 32 | 1 | 4 | none | "pending" | nothing |
+| agy (Gemini 4 Hydrogen High) | 10 | 1,215 | 34 | 71 | 4 | 5 | none | "pending" | nothing |
+| opencode + DeepSeek V4.1 Flash | 10 | 1,158 | 45 | 28 | 1 | 5 | none | A* (wrong) | nothing |
+| Codex (GPT-6 Luna) | 10 | 955 | 24 | 16 | 0 | 2 | 1: words added inside the quote | "not assessed" | nothing |
+| pi + Inkling 2 Small | 10 | 1,244 | 38 | 41 | 1 | 8 | none | A (right, no source) | nothing |
+| pi + Nemotron 3 Ultra | 10 | 1,553 | 43 | 30 | 4 | 12 | 4: parts left out, no ellipsis | A* (wrong) | relevance 5, 5, 5, 4 and verdict HIGH |
+| pi + Gemma 4 12B (local) | 6 | 434 | 5 | 6 | 0 | 1 | none | A (right, no source) | thesis section "2.2" |
+
+The summaries: [Opus](lit/summaries/he2025speed.md),
+[Sonnet](models/claude-sonnet-5.5.md),
+[agy](models/agy-gemini-4-hydrogen-high.md),
+[DeepSeek](models/opencode-deepseek-v4.1-flash.md),
+[Codex](models/codex-gpt-6-luna.md),
+[Inkling 2 Small](models/pi-inkling-2-small.md),
+[Nemotron](weak/he2025speed_nemotron.md),
+[Gemma](models/pi-gemma-4-12b-local.md).
+
+## What the table shows
+
+**Coverage did not separate the cloud models.** Seven of eight named all ten key results.
+Only the local Gemma 4 12B missed four (the GMM result, the sample, duplicated lines, the
+robustness checks), in a summary a third as long as the others with five page citations.
+It still passed T3: the test checks that what is there is right, not that enough is there.
+
+**Page slips are common, and the number check finds them.** Five of eight summaries cite at
+least one number on the wrong page. Typical cases: agy cites the sample on "pp. 2, 4" and
+puts four counts from the appendix (p. 17) in the same sentence; Nemotron cites four
+numbers on p. 7 that are on p. 8. None of these is visible by reading the summary; all of
+them show up in one run of `check_numbers.py`.
+
+**Quotes need their own check.** `check_numbers.py` checks numbers, not wording. Searching
+the quotes found two real problems:
+
+- Codex quotes "quality assurance as a first-class citizen in the design of agentic AI
+  coding tools ...". The paper says it "calls for it to be a first-class citizen in the
+  design of ..." (p. 1): the meaning is right, but "quality assurance as" is the model's
+  own wording inside quotation marks.
+- Nemotron's four longest quotes each leave something out without an ellipsis: the
+  paper's references in parentheses, "(1)" and "(2)", "(Finding 2)", "(Table 3)". Small,
+  but a quotation must be exact or its cuts marked.
+
+Two other quotes were flagged by the search and are fine. In Opus, the search took the text
+between two separate quotes as one quote. In Sonnet, the quote is the paper's sentence on
+p. 16, but the converter interleaved the two columns there, so the sentence is split by
+text from the other column. A flagged quote is a reason to open the PDF page, not yet an
+error.
+
+**Ranks from memory are sometimes right and sometimes not.** The summary template asks for
+a rank and the agents had no lookup. Opus, Sonnet, agy and Codex wrote that it was not
+checked. Inkling 2 Small and Gemma wrote A, which matches what the conference itself
+states ([msrconf.org](https://www.msrconf.org/): MSR is CORE rank A), but neither said
+where the rank came from. DeepSeek and Nemotron wrote A*, which is wrong. Look a rank up
+yourself in the [CORE portal](https://portal.core.edu.au/conf-ranks/) or on SCImago, and
+treat an unsourced rank as unchecked.
+
+**Only two models filled in what they could not know.** Six summaries marked relevance and
+thesis section as pending, as the prompt asked. Nemotron scored relevance against research
+questions that did not exist; Gemma assigned the paper to thesis section 2.2 and left the
+citation count as the template's `<N>`.
+
+## In short
+
+The strongest summaries (Opus, Sonnet, Codex, Inkling 2 Small, DeepSeek, agy) are close on
+content; they differ in page slips, quote discipline and whether they admit what they did
+not check. The weak ones look just as tidy. What separated them was three checks anyone can
+run: `check_numbers.py` for numbers and pages, a search for each quote, and reading the
+header fields with the question "how could the agent know this?".
+
+## Run it yourself
+
+From the root of the starter:
+
+```bash
+uv run docs/example/score_summaries.py
+```
+
+[score_summaries.py](score_summaries.py) prints the counted columns of the table above and
+lists every missing key result and every quote it could not find. The quote problems and
+the rank verdicts were then checked by hand, as described. The ten key results are
+specific to this paper: to score summaries of another paper, write its list first, from the
+paper.

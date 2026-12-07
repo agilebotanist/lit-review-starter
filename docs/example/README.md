@@ -22,6 +22,8 @@ The agents' files are kept exactly as they wrote them.
 | [lit/summaries/he2025speed_check.md](lit/summaries/he2025speed_check.md) | the same draft after the agent verified and corrected it | Claude Code, Opus 5.5 (T4) |
 | [lit/insights/verification.md](lit/insights/verification.md) | the log of every check the agent made on the draft | Claude Code, Opus 5.5 (T4) |
 | [checks/](checks/) | the output of `check_numbers.py` on each summary | run for this page |
+| [models/](models/) | the same summary by six more agents and models | each agent (T3) |
+| [quality.md](quality.md) | how the eight summaries compare: coverage, pages, quotes, invented fields | scored for this page with [score_summaries.py](score_summaries.py) |
 
 ## Step 1: convert with page markers
 
@@ -95,6 +97,13 @@ result (`verbatim`, `not found`, wrong page) and what was done. Rows V7, V8 and 
 three planted errors; the rows for the right claims matter as much, because they show the
 claims were checked and not just left alone. The template's own example rows (V1 to V3)
 are removed. [The number check on the corrected file](checks/draft_after.txt) is clean.
+
+## Step 5: how the other models did
+
+[quality.md](quality.md) compares the summaries of all eight agents and models that passed
+T3. Seven of eight cover the paper's ten main results; the differences are in page slips,
+quotes that are not quite quotes, and fields filled in from memory. Read it before you
+pick a model, and before you trust a summary because it looks careful.
 
 ## Run it yourself
 
