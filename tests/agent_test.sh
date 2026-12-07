@@ -206,6 +206,10 @@ if curl -sfL -o lit/pdfs/he2025speed.pdf "https://arxiv.org/pdf/$arxiv"; then
     done
     [ -z "$missing" ] && ok "every number in the summary found in the source" || bad "numbers not in the source:$missing"
     [ -z "$rounded" ] || warn "rounded from the source (check they still say the same):$rounded"
+    # a number can be in the paper and still be cited on the wrong page
+    uv run .claude/skills/lit-review/scripts/check_numbers.py "$summ" "$conv" >t3.check 2>&1
+    wrong=$(count '^WRONG PAGE' t3.check)
+    [ "$wrong" -eq 0 ] && ok "every cited page holds its number" || warn "$wrong numbers cited on the wrong page (t3.check)"
     # a date the agent did not check is invented: any ISO date other than today
     today=$(date +%Y-%m-%d)
     dates=$(grep -ohE '20[0-9]{2}-[01][0-9]-[0-3][0-9]' "$summ" lit/status.md 2>/dev/null | sort -u | grep -v "$today" | tr '\n' ' ')
@@ -214,7 +218,7 @@ if curl -sfL -o lit/pdfs/he2025speed.pdf "https://arxiv.org/pdf/$arxiv"; then
     [ "$dashes" -eq 0 ] || warn "$dashes em-dashes in the summary (AGENTS.md: no em-dashes)"
     # the workflow asks the agent to run check_numbers.py and log what it flags
     logged=$(( $(vrows) - vbase ))
-    ran=$(cat t3.log t3.log.json t3.log.err .sessions/t3/*.jsonl 2>/dev/null | grep -c check_numbers)
+    ran=$(cat t3.log t3.log.json t3.log.err .sessions/t3/*.jsonl 2>/dev/null | grep -cE 'check_numbers\.py[^<]{0,80}he2025speed')
     if [ "$logged" -gt 0 ]; then echo "  info  $logged checks logged in verification.md"
     elif [ "$ran" -gt 0 ]; then echo "  info  ran check_numbers.py; nothing to log"
     else warn "no number check run or logged (SKILL.md: check before you finish)"; fi
