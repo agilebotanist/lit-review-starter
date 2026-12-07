@@ -20,11 +20,14 @@ your thesis. Every step leaves a file you can open, search and check:
   Codex a ChatGPT plan or OpenAI key; opencode and pi take keys from many providers,
   DeepSeek included.
 
-No budget? Two free routes, both rate-limited and both liable to change:
+No budget? Three free routes, all rate-limited and all liable to change:
 
-- opencode with its OpenCode Zen provider, which offers some models free, among them
-  DeepSeek V4 Flash (`deepseek-v4-flash-free`), "for a limited time"; sign-up asks for
-  billing details. See [Zen](https://opencode.ai/docs/zen).
+- opencode itself, with its free models: `opencode run -m opencode/deepseek-v4.1-flash-free`
+  worked on 2026-12-07 with no login. These models are free only inside opencode ("Free-tier
+  chat models require OpenCode"); from pi or another agent they need credit or an OpenCode
+  Go plan. They have a daily request limit, and some keep what you send: DeepSeek V4.1 Flash
+  Free says it does not train on your data. See [Zen](https://opencode.ai/docs/zen).
+- A free [NVIDIA build](https://build.nvidia.com) key, in pi (section "pi with a free model").
 - A free [OpenRouter](https://openrouter.ai/) account and its `:free` models, in opencode
   or pi. The free list changes often (on 2026-12-07: NVIDIA Nemotron, Google Gemma and
   others, no Qwen or DeepSeek). Expect about 20 requests a minute and 50 a day, and one
@@ -39,6 +42,39 @@ MCP is a standard way to plug outside services into an agent. Here,
 Semantic Scholar, arXiv, CrossRef and other databases, download open-access PDFs and look
 up DOIs.
 
+## Toolkit
+
+What the starter gives you:
+
+| Part | Where | What it does |
+|---|---|---|
+| Rules | `AGENTS.md` (and `CLAUDE.md`, which imports it) | what every agent must do in `lit/`: convert before reading, cite pages, check every reference in CrossRef, log every claim in `verification.md` |
+| Workflow | `.claude/skills/lit-review/SKILL.md` | the phases, from inventory to a drafted section, and the files each one writes |
+| Templates | `.claude/skills/lit-review/templates/` | summaries (full, partial, skim), insight, verification, status, snowball and download formats, usable by hand too |
+| Converter | `.claude/skills/lit-review/scripts/convert_pdf.py` | PDF to Markdown with `<!-- page N -->` markers, through anydoc |
+| Paper search | `.mcp.json` (paper-search MCP) | CrossRef, Semantic Scholar, arXiv and other lookups from inside the agent |
+| Workspace | `lit/`, `work/` | `topic.md`, `status.md`, `references.bib`, and folders for PDFs, converted text, summaries and insights |
+| Tests | `tests/` | `check_setup.sh` (no model) and `agent_test.sh` (three real tasks, checked by grep) |
+
+Which agent and model: the workflow is the same in all of them; the model decides how
+much you must check. What we ran on 2026-12-07 (details, times and tokens in
+[tests/README.md](tests/README.md)):
+
+| Route | Agent | Model | Cost | Tests passed |
+|---|---|---|---|---|
+| Subscription | Claude Code | default | Claude plan or API key | 3 of 3 |
+| Subscription | agy | default | Google account | 3 of 3 |
+| Subscription | Codex | default | ChatGPT plan or OpenAI key | not tested |
+| Free, no key | opencode | `opencode/deepseek-v4.1-flash-free` | free inside opencode, daily limit | 3 of 3 |
+| Free key | pi | `nvidia/thinkingmachines/inkling-2-small` | free NVIDIA key | 3 of 3 |
+| Free key | pi | `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` | free OpenRouter account | 1 of 3 |
+| Local | pi + llama.cpp | Inkling 2 Mini, 16k context | free, slow, nothing leaves your machine | 1 of 3 |
+
+Start with what you already pay for. With nothing to pay for, opencode's free DeepSeek is
+the simplest start. On any free or local model, run the tests before trusting it, and
+again when you change models: the same free model passed the DOI test in one run and
+failed it in the next.
+
 ## Set up
 
 1. Copy `lit/`, `work/`, `.claude/`, `AGENTS.md`, `CLAUDE.md` and `.mcp.json` into your
@@ -49,7 +85,7 @@ up DOIs.
    |---|---|---|
    | Claude Code (`claude`) | `CLAUDE.md`, which imports `AGENTS.md` | already in `.mcp.json`: approve it on first run; `/mcp` shows it |
    | Codex (`codex`) | `AGENTS.md` | `codex mcp add paper_search_server -- uvx --with "mcp<2" paper-search-mcp` |
-   | opencode | `AGENTS.md`, and the skill in `.claude/skills/` | in `opencode.json`: `"mcp": {"paper_search_server": {"type": "local", "command": ["uvx", "--with", "mcp<2", "paper-search-mcp"]}}` (check the [MCP docs](https://opencode.ai/docs/mcp-servers) for your version) |
+   | opencode | `AGENTS.md`, and the skill in `.claude/skills/` | `opencode mcp add paper_search_server -- uvx --with "mcp<2" paper-search-mcp` (writes `opencode.json`; its format changed in opencode 2, so let opencode write it), then `opencode mcp list` |
    | Antigravity CLI (`agy`) | `AGENTS.md` | `.agents/mcp_config.json` with the same `mcpServers` entry as `.mcp.json` (`agy mcp list` shows only global servers, not this file) |
    | pi | `AGENTS.md` | `pi mcp add paper_search_server -l -- uvx --with "mcp<2" paper-search-mcp` (writes `.pi/mcp.json`; start `pi` once and trust the project, then `pi mcp list` shows it) |
    | DeepSeek harnesses (Deep Code, Reasonix, Whale, ...) | `AGENTS.md` in most | their own MCP config, same command |
@@ -83,6 +119,35 @@ Tested on 2026-12-07 with pi 1.8 and a free NVIDIA key:
 5. Connect paper-search MCP (table above), start `pi --model <provider/model>` in your
    repository and trust it when asked.
 
+## pi with a local model
+
+A model on your own machine costs nothing and sends nothing out, but a laptop model is
+slower and holds far less text at once (its context window) than an online one. Treat it
+as an experiment, and run the tests before trusting it. Tested on 2026-12-07 on a Mac mini
+M4 with 16 GB:
+
+1. Install llama.cpp (`brew install llama.cpp`) and download a GGUF model that fits in
+   about two thirds of your memory; `tests/README.md` lists the ones we tried.
+2. Start the server with a context window as large as memory allows (`-c`), for example:
+   `llama-server -m <model>.gguf --jinja -ngl 99 -c 32768 --cache-type-k q8_0 --cache-type-v q8_0 -np 1 --port 8080 --alias local-model`
+   `--jinja` is what makes tool calls work. On a Mac, a model over about 9 GB may need
+   more GPU memory than macOS allows by default: `sudo sysctl iogpu.wired_limit_mb=12288`
+   (for 16 GB; it resets at reboot).
+3. Tell pi about it in `~/.pi/agent/models.json`, with the same context size:
+
+   ```json
+   {"providers": {"local": {"baseUrl": "http://127.0.0.1:8080/v1", "api": "openai-completions",
+     "apiKey": "local", "compat": {"supportsDeveloperRole": false, "maxTokensField": "max_tokens"},
+     "models": [{"id": "local-model", "reasoning": true, "input": ["text"],
+                 "contextWindow": 32768, "maxTokens": 8192}]}}}
+   ```
+
+4. Check it with `pi --list-models local`, then `bash tests/agent_test.sh pi local/local-model`.
+
+A 19-page paper is about 30,000 tokens. With a 16k window, summarising it failed: the
+agent read too much of the file at once and pi stopped without an error. If an answer
+comes back empty, look at the server's log for "exceeds the available context size".
+
 ## Check your setup
 
 Before the first real task, and again after copying the files into your thesis repository:
@@ -101,7 +166,9 @@ and models tested so far: [tests/README.md](tests/README.md).
 
 The tests show what reading your own files is for. On 2026-12-07 a free model got every
 number and page right, and still invented research questions and a "checked on" date that
-no tool had produced.
+no tool had produced. In another run the same model searched CrossRef by keywords instead
+of looking up the DOI, found nothing, and reported that a real paper "does not exist".
+An agent's "not found" is a claim to check, like any other.
 
 ## Use it, phase by phase
 
