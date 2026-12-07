@@ -22,7 +22,7 @@ be argued with.
 
 ## Fill it before anything is scored
 
-The summaries in [step 3](../3-summarise/README.md) were written while `topic.md` was still
+The summaries in [step 4](../4-summarise/README.md) were written while `topic.md` was still
 the blank template, so the agents had no research questions and no dimensions. The right
 answer was to leave relevance as pending, and most did. Two did not: one scored relevance
 5, 5, 5 and 4 against research questions that did not exist, another gave the verdict

@@ -1,4 +1,4 @@
-# Step 3: summarise, with a page on every finding
+# Step 4: summarise, with a page on every finding
 
 Two summaries of the same paper, written with the same prompt (test T3):
 
@@ -10,7 +10,7 @@ Two summaries of the same paper, written with the same prompt (test T3):
 
 `topic.md` was still the blank template, so both summaries were written before
 [step 1](../1-topic/README.md) existed. That is on purpose: it shows which agent admits what
-it cannot know. [Step 4](../4-relevance/README.md) scores relevance afterwards.
+it cannot know. [Step 5](../5-relevance/README.md) scores relevance afterwards.
 
 ## A good summary
 
@@ -185,7 +185,7 @@ header fields with the question "how could the agent know this?".
 From the root of the starter:
 
 ```bash
-uv run docs/example/3-summarise/score_summaries.py
+uv run docs/example/4-summarise/score_summaries.py
 ```
 
 [score_summaries.py](score_summaries.py) prints the counted columns of the table above and

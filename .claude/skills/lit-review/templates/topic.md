@@ -8,8 +8,6 @@ this file before doing anything. Placeholders left unfilled block the pipeline.
 | Field | Value |
 |---|---|
 | Title | <working title> |
-| Institution | <university, academic year> |
-| Supervisor | <name> |
 
 ## Research questions
 

@@ -1,9 +1,9 @@
-# Step 4: score the paper's relevance against your topic
+# Step 5: score the paper's relevance against your topic
 
-With [topic.md](../1-topic/topic.md) filled in, the summary from step 3 can say how much the
+With [topic.md](../1-topic/topic.md) filled in, the summary from step 4 can say how much the
 paper matters to this thesis: a score of 0 to 5 on each relevance dimension, a total, a
 verdict, and which research question and section the paper serves. The test (T5) hands the
-agent [the Opus summary](../3-summarise/summary_opus.md), whose relevance is still pending,
+agent [the Opus summary](../4-summarise/summary_opus.md), whose relevance is still pending,
 with this prompt:
 
 > lit/topic.md is now filled in. lit/summaries/he2025speed_rel.md is a summary of the paper
@@ -60,7 +60,7 @@ What they disagree on is the judgement the dimensions leave open:
   near the line between them, and one point on one dimension moves it across.
 
 Inkling 2 Small matched the reference total and verdict, with pages behind every score, in
-12 minutes on a free key. Nemotron came close too (19), and it is the model that in step 3 invented
+12 minutes on a free key. Nemotron came close too (19), and it is the model that in step 4 invented
 relevance scores against a blank topic file. Given real research questions, its judgement
 was sound; what it still does not do is show its work. Its reasons cite no pages, and it
 calls the paper "not Python-specific" without the subgroup on p. 17. A score you cannot
@@ -76,8 +76,8 @@ dimension, the dimension is ambiguous: sharpen what a 5 looks like in `topic.md`
 The check the test runs, from the root of the starter:
 
 ```bash
-uv run tests/relevance_check.py docs/example/4-relevance/scored_claude.md \
-  docs/example/1-topic/topic.md docs/example/3-summarise/summary_opus.md
+uv run tests/relevance_check.py docs/example/5-relevance/scored_claude.md \
+  docs/example/1-topic/topic.md docs/example/4-summarise/summary_opus.md
 ```
 
 A score within one point of the reference passes; two off is a warning; three or more, a

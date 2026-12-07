@@ -72,8 +72,11 @@ Search in three tiers, narrow to broad, using the queries in the student's `topi
 3. Broad: the surrounding field, for foundations and surveys.
 
 MCP tool priority: `search_semantic` (cross-database, citations, year filters), then
-`search_arxiv` (CS preprints), then `search_crossref` (DOI and metadata validation), then
-`search_google_scholar` (citation counts, coverage).
+`search_arxiv` (CS preprints), then `search_crossref` (DOI and metadata validation).
+
+Do not use `search_google_scholar`. Google Scholar has no API: the tool reads its web page,
+and Google blocks automated readers, so an empty result often means the request was
+refused, not that nothing exists. Google Scholar is for the student, in a browser.
 
 Prefer well-cited work for foundations. Citation count is the cheapest available proxy for
 what the field considers settled, and it is what the supervisor will ask about.

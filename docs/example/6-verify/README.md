@@ -1,4 +1,4 @@
-# Step 5: verify a summary someone else wrote
+# Step 6: verify a summary someone else wrote
 
 The test (T4) gives the agent [a short draft](draft_before.md) with four right claims and
 three wrong ones. [The number check on the draft](check_before.txt) flags all three:
@@ -28,8 +28,8 @@ removed. [The number check on the corrected draft](check_after.txt) is clean.
 
 A log is the file you trust without rereading, so a false row does the most harm. In one
 run, a local model logged `grep -n "41.64"` as "verbatim, line 59", a command it never ran;
-line 59 says "41%". [That log](../3-summarise/models/verification_gemma.md) and what went wrong are in
-[the step 3 comparison](../3-summarise/README.md#all-eight-models). Rerun one or two logged commands yourself and
+line 59 says "41%". [That log](../4-summarise/models/verification_gemma.md) and what went wrong are in
+[the step 4 comparison](../4-summarise/README.md#all-eight-models). Rerun one or two logged commands yourself and
 see if the line they name says what the row claims.
 
 ## How the agents did

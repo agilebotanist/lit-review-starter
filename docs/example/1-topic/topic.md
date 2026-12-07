@@ -9,8 +9,6 @@ assistants became common, whose literature review cited He et al. 2025.
 | Field | Value |
 |---|---|
 | Title | Structural Quality of AI-Assisted and Traditionally Written Python Projects |
-| Institution | <example> |
-| Supervisor | <example> |
 
 ## Research questions
 

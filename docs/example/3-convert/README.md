@@ -1,4 +1,4 @@
-# Step 2: convert with page markers
+# Step 3: convert with page markers
 
 [he2025speed.md](he2025speed.md) is the paper as Markdown, written by the agent with
 `convert_pdf.py`. Search it for `<!-- page 7 -->`: every page starts with such a marker,

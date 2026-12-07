@@ -56,7 +56,10 @@ matter more, not less.
 MCP is a standard way to plug outside services into an agent. Here,
 [paper-search MCP](https://github.com/openags/paper-search-mcp) lets the agent search
 Semantic Scholar, arXiv, CrossRef and other databases, download open-access PDFs and look
-up DOIs.
+up DOIs. The workflow keeps the agent off Google Scholar, which blocks automated searches;
+use it yourself, in a browser. If Semantic Scholar's shared rate limit slows your searches,
+OpenAlex is a good addition: get a free API key at openalex.org (without one, everyone on
+your network shares a small daily budget) and set `OPENALEX_API_KEY` before starting the agent.
 
 ## Toolkit
 
