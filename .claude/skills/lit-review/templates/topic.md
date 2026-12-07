@@ -1,4 +1,4 @@
-# Literature parameters — <Student Name>
+# Literature parameters: <Student Name>
 
 Everything the lit-review pipeline needs that is specific to this thesis. The skill reads
 this file before doing anything. Placeholders left unfilled block the pipeline.
@@ -8,8 +8,8 @@ this file before doing anything. Placeholders left unfilled block the pipeline.
 | Field | Value |
 |---|---|
 | Title | <working title> |
-| Institution | Innopolis University, 2026-2027 |
-| Supervisor | Andrey Sadovykh |
+| Institution | <university, academic year> |
+| Supervisor | <name> |
 
 ## Research questions
 
