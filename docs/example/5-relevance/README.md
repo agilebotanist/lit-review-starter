@@ -43,6 +43,8 @@ reference is a judgement too, and it needs a page behind every score like the ag
 | [pi + Nemotron 3 Ultra](scored_nemotron.md) | 3 | 5 | 5 | 4 | 2 | 19 | CRITICAL | no |
 | [pi + OpenRouter + DeepSeek V4.1 Flash](scored_deepseek.md) | 3 | 5 | 4 | 5 | 3 | 20 | CRITICAL | no |
 | [pi + OpenRouter + Hy4 Flash](scored_hy4.md) | 3 | 4 | 3 | 4 | 3 | 17 | HIGH | yes |
+| [pi + OpenRouter + GLM 5.3 Flash](scored_glm.md) | 4 | 5 | 5 | 3 | 3 | 20 | CRITICAL | yes |
+| [pi + OpenRouter + Qwen4 35B-A3B](scored_qwen4.md) (2026-12-08) | 4 | 4 | 3 | 3 | 2 | 16 | HIGH | one page |
 | [pi + OpenRouter + Inkling 2 Small](scored_inkling2small_openrouter.md) | 4 | 5 | 4 | 4 | 2 | 19 | CRITICAL | yes |
 | [pi + OpenRouter + Inkling 2 Mini](scored_inkling2mini_openrouter.md) | 3 | 5 | 4 | 5 | 2 | 19 | CRITICAL | yes |
 
@@ -52,7 +54,7 @@ than two points from the reference.
 
 What they disagree on is the judgement the dimensions leave open:
 
-- **AI vs human.** Sonnet and Codex gave 3, Inkling 2 Small 4: the paper compares projects that adopted Cursor
+- **AI vs human.** Sonnet, Codex, Hy4 and Qwen4 gave 3, Inkling 2 Small and DeepSeek 4: the paper compares projects that adopted Cursor
   with projects that did not, "not AI-written with human-written code" (Sonnet), and the
   controls may use AI tools too (p. 7). That is a fair reading of the dimension as written.
   If you mean project-level evidence to count, say so in `topic.md`.
@@ -60,7 +62,7 @@ What they disagree on is the judgement the dimensions leave open:
   be directly reused" for a Kruskal-Wallis comparison of cohorts; Inkling 2 Small gave 5
   because the same design is "directly reusable for a cohort comparison", and Codex 5 as
   well, citing it for RQ2. All cite the paper; they read "reuse" differently.
-- **Verdict.** Three agents land on HIGH (16 or 17) and three on CRITICAL (19 or 20). The paper sits
+- **Verdict.** Five land on HIGH (16 or 17) and seven on CRITICAL (19 or 20). The paper sits
   near the line between them, and one point on one dimension moves it across.
 
 Inkling 2 Small matched the reference total and verdict, with pages behind every score, in

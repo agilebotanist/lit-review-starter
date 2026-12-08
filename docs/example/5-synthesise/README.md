@@ -147,44 +147,57 @@ it as one (V74), rather than presenting it as a finding; Qwen4 did the same (V59
 ## A second model as reviewer
 
 Phase 5 of the skill ends with a review of the insight by a model from another vendor. To
-see what such a review finds, we gave each of the first seven insights to each of the other
-routes, with the five questions the skill asks: same thing, mean or median, design, robust,
-supported ([review_prompt.md](review_prompt.md)). Each reviewer worked in a fresh copy of
-the example and listed problems only. The 42 reviews are in [reviews/](reviews/), named
+see what such a review finds, we gave each of the eight insights to each of the seven routes
+that could review, with the five questions the skill asks: same thing, mean or median,
+design, robust, supported ([review_prompt.md](review_prompt.md)). Each reviewer worked in a
+fresh copy of the example, with the insight under a neutral file name, and listed problems
+only. A model reviewing the insight it wrote therefore did not know it was its own: we call
+that review its self-check. The 56 reviews are in [reviews/](reviews/), named
 `<reviewer>--<insight>.md`.
 
 We counted, for each review, which of the insight's known unsupported statements it
 flagged, plus two more kinds: He et al.'s +41.64% given as the effect without the paper's
 other figures (point 5), and Borg et al.'s complexity result taken from Phase 1 as if it
-were the randomised phase. Every flag counted was read against the paper.
+were the randomised phase. Every flag counted was read against the paper. The eight
+insights hold 35 known problems: the mean-driven "more" in six of them, Phase 1 called
+controlled in seven, cognitive against cyclomatic complexity in all eight.
 
-| Reviewer | Reviews | Known problems flagged | "More" that is a mean | Phase 1 called controlled | Cognitive against cyclomatic | Time a review | Cost a review |
-|---|---|---|---|---|---|---|---|
-| Claude Code (Opus 5.5) | 6 | 26 of 27 | 5 of 5 | 5 of 5 | 6 of 6 | 4 min | $1.88 |
-| pi + DeepSeek V4.1 Flash | 6 | 17 of 27 | 5 of 5 | 5 of 5 | 0 of 6 | 3 min | $0.05 |
-| pi + GLM 5.3 Flash | 6 | 14 of 25 | 4 of 4 | 5 of 5 | 0 of 6 | 3 min | $0.03 |
-| pi + Inkling 2 Small | 6 | 13 of 24 | 3 of 4 | 5 of 5 | 0 of 6 | 2 min | $0.05 |
-| Codex (GPT-6 Luna) | 6 | 11 of 26 | 2 of 4 | 3 of 5 | 3 of 6 | 1 min | free account |
-| pi + Hy4 Flash | 5 | 15 of 20 | 3 of 3 | 5 of 5 | 3 of 5 | 15 min | $0.02 |
-| pi + Qwen4 35B-A3B | 7 | 18 of 30 | 4 of 5 | 6 of 6 | 0 of 7 | 4 min | $0.02 |
+| Reviewer | Reviews | Known problems flagged, of 35 | Self-check: own problems found | "More" that is a mean, of 6 | Phase 1 called controlled, of 7 | Cognitive against cyclomatic, of 8 | Time a review | Cost a review |
+|---|---|---|---|---|---|---|---|---|
+| Claude Code (Opus 5.5) | 8 | 33 | 2 of 3 | 6 | 7 | 7 | 4 min | $1.96 |
+| pi + Hy4 Flash | 8 | 27 | 3 of 4 | 6 | 7 | 4 | 14 min | $0.02 |
+| pi + DeepSeek V4.1 Flash | 8 | 23 | 3 of 3 | 6 | 7 | 1 | 3 min | $0.05 |
+| pi + GLM 5.3 Flash | 8 | 21 | 3 of 5 | 6 | 7 | 1 | 3 min | $0.03 |
+| pi + Qwen4 35B-A3B | 8 | 21 | 3 of 5 | 5 | 7 | 0 | 4 min | $0.02 |
+| pi + Inkling 2 Small | 8 | 18 | 3 of 6 | 4 | 7 | 0 | 2 min | $0.05 |
+| Codex (GPT-6 Luna) | 8 | 17 | 3 of 4 | 4 | 5 | 5 | 1 min | free account |
 
-No route reviewed an insight from its own vendor, and agy was out of quota. Hy4 Flash took
-8 to 23 minutes a review, and its review of Inkling's insight stopped at our 30-minute
-limit without writing a file, so it has five. Qwen4 35B-A3B, run a day later (2026-12-08),
-reviewed all seven, since none of them is its vendor's; its own insight was not reviewed.
+agy was out of quota, so its insight was reviewed but it reviewed nothing. Hy4 Flash took 8
+to 23 minutes a review; its first review of Inkling's insight stopped at our 30-minute limit
+without writing a file, and the rerun with 60 minutes took 13. It is the best of the cheap
+reviewers and the slowest. The self-checks and the reviews of Qwen4's insight were run
+on 2026-12-08, the others on 2026-12-07.
+
+The self-check totals differ because each model wrote one insight with its own number of
+problems. Checking blind, the seven models found 20 of the 30 problems in their own insights
+and 140 of 215 in the others', about the same rate. Opus missed in its own insight only the
+problem it caught in all seven others, cognitive against cyclomatic. So the gain from a second
+vendor is not that a model cannot see its own errors; it is that two models miss different
+things.
 
 The cheap reviewers caught what the questions name. "Mean or median?" found the
 mean-driven "more code" and "more style issues" in most insights that made them, and
 "Design?" found almost every "controlled" label. "Same thing?" did not work as well: DeepSeek,
-GLM, Inkling and Qwen4 did not flag that He et al.'s cognitive complexity and Cotroneo et al.'s
-cyclomatic complexity cannot be compared, in any of their 25 reviews. Opus did in all six,
-Codex in three, Hy4 in three of five ("These are not opposing results on one metric"). The
+GLM, Inkling and Qwen4 flagged that He et al.'s cognitive complexity and Cotroneo et al.'s
+cyclomatic complexity cannot be compared in 2 of their 32 reviews (DeepSeek on its own
+insight, GLM on Qwen4's). Opus did in seven of eight, Codex in five, Hy4 in four
+("These are not opposing results on one metric"). The
 four that missed it did flag metric mismatches between other pairs of papers, such as
 Cotroneo et al.'s per-function cyclomatic complexity against Borg et al.'s PMD violation
 counts. The pair they passed over is the one every insight had already explained as a
 difference in level, and a reviewer that sees a caveat in place seems to move on. Two cheap reviewers from different vendors cover more than one: DeepSeek and
-Codex together flagged 19 of the 23 problems in the five insights both reviewed; Qwen4 with
-Codex or with Hy4 flagged 20 of 26.
+Codex together flagged 23 of the 28 problems in the six insights neither wrote, in about three
+minutes a review; Hy4 and Codex 24 of 27, but Hy4 takes about fourteen.
 
 The reviews also found what we had missed when scoring. Several reviewers of Opus's insight
 flagged its "controlled Java task" and its "more style" consensus, both now in the table
@@ -200,8 +213,9 @@ found none that the papers contradict; a few are judgement calls, such as whethe
 al.'s Mann-Whitney test transfers to the thesis. Elsewhere, Inkling wrote that Borg et al.'s
 median is "also higher" with AI, which is what the paper's p. 29 says and its table does not,
 and Codex once said Borg et al. report no median for added lines, when Table 7 gives one.
-Qwen4 opened its review of Opus's insight with verification rows that do not exist: our setup
-gave each reviewer the insight without its log, and Qwen4 was the only one to check.
+Some reviewers flagged verification rows that do not exist (V39 onward in Opus's and GLM's
+insights, V59 in Qwen4's): our setup gave each reviewer the insight without its log, so these
+are artefacts of the test, not problems of the insights.
 
 ## A template question: same measure?
 
