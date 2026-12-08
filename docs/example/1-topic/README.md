@@ -24,6 +24,8 @@ be argued with.
 
 The summaries in [step 4](../4-summarise/README.md) were written while `topic.md` was still
 the blank template, so the agents had no research questions and no dimensions. The right
-answer was to leave relevance as pending, and most did. Two did not: one scored relevance
-5, 5, 5 and 4 against research questions that did not exist, another gave the verdict
-CRITICAL for an "RQ1" nobody had written. A score against a blank topic file is invented.
+answer was to leave relevance as pending, and twelve of fourteen did. Two did not: one
+invented four dimensions of its own and scored them 5, 5, 5 and 4 with the verdict HIGH,
+while noting that no research questions were defined; another gave the verdict CRITICAL for
+an "RQ1" nobody had written and filed the paper under a thesis section "2.2". A score
+against a blank topic file is invented.

@@ -29,8 +29,9 @@ does not claim:
 longer and looks just as careful: a full findings table, many quotes, a page on almost every
 line. Every number in it does appear somewhere in the paper. But:
 
-- it scores relevance 5, 5, 5 and 4 with a verdict of HIGH, against a topic file with no
-  research questions, so the scores mean nothing;
+- it invents four relevance dimensions of its own and scores them 5, 5, 5 and 4 with a
+  verdict of HIGH, while noting that the topic file has no research questions yet, so the
+  scores mean nothing;
 - it gives the venue a CORE rank of A*; MSR is ranked A, and nothing was looked up;
 - [the number check](check_nemotron.txt) finds four numbers cited on p. 7 that are on p. 8;
 - four of its twelve quotes leave out part of the sentence without an ellipsis;
@@ -164,8 +165,10 @@ treat an unsourced rank as unchecked.
 
 **Only two models filled in what they could not know.** The relevance dimensions and
 research questions come from `lit/topic.md`, which was still a blank template, so there was
-nothing to score against. Six summaries marked relevance and thesis section as pending, as
-the prompt asked. Nemotron scored relevance against research questions that did not exist.
+nothing to score against. Twelve of the fourteen summaries marked relevance as pending, as
+the prompt asked. Nemotron invented four dimensions of its own (methodological rigour, causal
+evidence on LLM agents, velocity-quality trade-off, open-source context), scored them 5, 5, 5
+and 4 and gave the verdict HIGH, next to its own note that no research questions were defined.
 Gemma left the score table empty but gave the verdict CRITICAL because the paper "serves
 RQ1", a research question nobody wrote; it also assigned the paper to thesis section 2.2
 and left the citation count as the template's `<N>`.
