@@ -29,7 +29,8 @@ next. Run the tests again whenever you change models.
 Start with an account you already have. A free ChatGPT account is enough for Codex. With no
 account to use, put $10 of credit on OpenRouter and run pi with DeepSeek V4.1 Flash or Hy4
 Flash, or Inkling 2 Small for speed: on our example paper they read about as deep as Claude Code (see
-[4-summarise](../example/4-summarise/README.md)). Setting up pi: [pi/](pi/README.md).
+[4-summarise](../example/4-summarise/README.md)). Qwen4 35B-A3B, tested a day later, passed
+all five tests in three minutes for 2 cents. Setting up pi: [pi/](pi/README.md).
 Synthesis is different: on four papers, every model got the numbers right, but the cheap
 ones reached about two thirds of Opus's reasoning, and every model, Opus included,
 overstated at least one finding (see [5-synthesise](../example/5-synthesise/README.md)). It
@@ -66,6 +67,7 @@ are counted. What that means for you, measured on 2026-12-07:
 | Codex on a free ChatGPT account | nothing | about 50M tokens a month: 50 to 100 papers |
 | Claude Code + Sonnet or Opus on Claude Pro | about €20 a month | 5-hour and weekly usage windows; Sonnet goes further than Opus |
 | OpenRouter + Hy4 Flash | $10 of credit, once | about $1 for the whole review ($0.01 a paper) |
+| OpenRouter + Qwen4 35B-A3B | $10 of credit, once | about $1 ($0.01 a paper, about a minute each) |
 | OpenRouter + DeepSeek V4.1 Flash | $10 of credit, once | about $3 ($0.03 a paper) |
 | OpenRouter + Inkling 2 Small | $10 of credit, once | about $3 ($0.03 a paper, about a minute each) |
 | OpenRouter + GLM 5.3 Flash | $10 of credit, once | about $6 ($0.06 a paper) |
@@ -91,9 +93,9 @@ it held Nemotron and Gemma, and no Qwen or DeepSeek. Free providers may also log
 send.
 
 A one-time $10 of credit lifts the free models to 1,000 requests a day, but the same credit
-pays for paid models that did better. One paper (test T3) was billed $0.01 on Hy4 Flash,
-$0.03 on DeepSeek V4.1 Flash and Inkling 2 Small, and $0.06 on GLM 5.3 Flash, and all four
-passed all five tests. A paper stays this cheap because most input tokens are the same
+pays for paid models that did better. One paper (test T3) was billed $0.01 on Hy4 Flash and
+Qwen4 35B-A3B, $0.03 on DeepSeek V4.1 Flash and Inkling 2 Small, and $0.06 on GLM 5.3 Flash,
+and all five passed all five tests. A paper stays this cheap because most input tokens are the same
 context sent again on every turn, served from cache at a tenth of the price or less: of
 Inkling 2 Small's 963k input tokens over the five tests, 847k came from cache. $10 covers a
 whole review with room for reruns.

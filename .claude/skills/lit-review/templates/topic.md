@@ -23,6 +23,15 @@ this file before doing anything. Placeholders left unfilled block the pipeline.
 | O1 | <what the thesis will build or establish> | <the concrete artifact or study> |
 | O2 |  |  |
 
+## Hypothesised contribution
+
+What this thesis expects to add that the literature does not have yet, in two or three
+sentences. It is a hypothesis: the review will change it. Revise it here when a paper does,
+with the date. Insights compare each paper with it, and their Gaps tables say which gaps it
+closes.
+
+<what this thesis will add, and to which gap>
+
 ## Chapter 2 section map
 
 Each section gets one file in `insights/`. This map is what turns a pile of papers into a

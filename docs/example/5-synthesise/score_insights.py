@@ -37,6 +37,7 @@ INSIGHTS = {
     "Codex (GPT-6 Luna)": "insight_codex.md",
     "agy (Gemini 4 Hydrogen High)": "insight_agy.md",
     "pi + Hy4 Flash": "insight_hy4.md",
+    "pi + Qwen4 35B-A3B": "insight_qwen4.md",
 }
 LOGS = {name: f.replace("insight_", "verification_") for name, f in INSIGHTS.items()}
 FIRST_SYNTHESIS_ROW = 39  # V1 to V38 were logged while the summaries were written

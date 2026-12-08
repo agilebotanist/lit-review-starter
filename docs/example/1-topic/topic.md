@@ -29,6 +29,13 @@ The study compares student project repositories from three yearly cohorts (2024,
 | O3 | Say what to expect: how AI-assisted code differs from human-written code | empirical comparisons |
 | O4 | Choose statistical tests for comparing cohorts | Kruskal-Wallis, Mann-Whitney, Holm correction |
 
+## Hypothesised contribution
+
+Repository-level evidence on student projects: three cohorts held to the same brief and the
+same CI quality gate, measured with the same metric suite, so that a change in code size can
+be told apart from a change in how complex or maintainable the code is. Earlier comparisons
+measure single functions or snippets, or open-source repositories that chose to adopt a tool.
+
 ## Chapter 2 section map
 
 | Section | Topic | Key concerns |

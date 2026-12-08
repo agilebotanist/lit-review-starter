@@ -1,7 +1,8 @@
 # A worked example: one paper through the workflow
 
 One real paper taken through the workflow step by step, with the files the agents wrote.
-Read it before your first summary. It shows what good output looks like, what weak output
+Start at the end, [7-paragraph](7-paragraph/README.md): it shows the text all the steps
+exist to produce. Then read the steps before your first summary. It shows what good output looks like, what weak output
 looks like when it looks good, and which check tells them apart.
 
 The paper is He, Miller, Agarwal, Kästner and Vasilescu, "Speed at the Cost of Quality: How
@@ -19,6 +20,7 @@ can be included here. It is the paper the tests use.
 | 5 | score the paper's relevance against your topic | [5-relevance](5-relevance/README.md) | the same paper scored by several agents, and where they differ |
 | 5 | synthesise a chapter section from four summaries | [5-synthesise](5-synthesise/README.md) | one insight by several models: all numbers right, but different reasoning |
 | 6 | verify a summary someone else wrote | [6-verify](6-verify/README.md) | a draft with three planted errors, the corrected draft, the log |
+| result | write the paragraph | [7-paragraph](7-paragraph/README.md) | the chapter paragraph the pipeline ends in: what each sentence does, where it came from, what checking changed |
 
 Steps 2 to 6 each end with how the agents and models we tested did on that step. From step 3
 on, every step uses the same paper, He et al. 2025, one of the papers found in step 2; the

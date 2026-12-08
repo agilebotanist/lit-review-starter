@@ -35,9 +35,9 @@ not yet a contradiction: say what differs in "Same measure?".
 
 ## Gaps
 
-| Gap | Which RQ it opens |
-|---|---|
-| <what nobody has done> | RQ<n> |
+| Gap | Which RQ it opens | Closed by this thesis? |
+|---|---|---|
+| <what nobody has done> | RQ<n> | yes / partly / no: <how, from the hypothesised contribution in topic.md> |
 
 ## Adopt, adapt, avoid
 

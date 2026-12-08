@@ -36,7 +36,7 @@ and $1.58 to $2.91 a paper at API prices. Borg et al. is 77 pages; the agent rea
 pieces and kept notes in a file, as `AGENTS.md` says. Every number in the three summaries
 is on the page it cites.
 
-Then seven agents and models ran the synthesis prompt on the same files, each in its own copy:
+Then eight agents and models ran the synthesis prompt on the same files, each in its own copy (Qwen4 a day later, on 2026-12-08, from the same starting files):
 
 | Agent and model | Insight | Verification log | Time | Turns | Tokens in (cached) / out | Cost |
 |---|---|---|---|---|---|---|
@@ -47,6 +47,7 @@ Then seven agents and models ran the synthesis prompt on the same files, each in
 | pi + DeepSeek V4.1 Flash (OpenRouter) | [insight_deepseek.md](insight_deepseek.md) | [verification_deepseek.md](verification_deepseek.md) | 3 min | 32 | 1,935k (1,865k) / 30k | $0.05 |
 | pi + GLM 5.3 Flash (OpenRouter) | [insight_glm.md](insight_glm.md) | [verification_glm.md](verification_glm.md) | 2 min | 15 | 452k (400k) / 17k | $0.02 |
 | pi + Hy4 Flash (OpenRouter) | [insight_hy4.md](insight_hy4.md) | [verification_hy4.md](verification_hy4.md) | 10 min | 41 | 2,475k (2,385k) / 26k | $0.02 |
+| pi + Qwen4 35B-A3B (OpenRouter) | [insight_qwen4.md](insight_qwen4.md) | [verification_qwen4.md](verification_qwen4.md) | 3 min | 35 | 1,933k (1,351k) / 25k | $0.05 |
 
 The files are kept as the agents wrote them. In each log, rows V1 to V38 were written while
 the summaries were made; the synthesis rows start at V39.
@@ -73,6 +74,7 @@ of the claims give a page:
 |---|---|---|---|---|---|
 | Opus | 1,866 | 25 of 37 | 0 / 0 | none | 37 |
 | Hy4 Flash | 1,363 | 19 of 29 | 0 / 0 | 2 claims with numbers but no page, in the draft paragraph | 35 |
+| Qwen4 35B-A3B | 1,777 | 16 of 31 | 0 / 1 | 3 claims with numbers but no page, in the draft paragraph; 2 one-paper consensus rows | 25 |
 | agy | 1,835 | 10 of 32 | 0 / 1 | 5 claims with numbers but no page | 17 |
 | DeepSeek V4.1 Flash | 1,073 | 5 of 18 | 0 / 0 | 3 without a page; 2 with numbers that name no paper | 26 |
 | Inkling 2 Small | 1,339 | 1 of 31 | 1 / 0 | 9 without a page; 2 one-paper consensus rows | 19 |
@@ -94,26 +96,26 @@ counts what it cannot check. On your own `lit/`, run `check_insight.py` on the i
 
 An insight can have every number right and still miss what the papers mean together. We
 read the four papers for ten points a careful reader should reach, checked each against the
-paper, and looked for each one in the seven insights.
+paper, and looked for each one in the eight insights.
 
-| # | Point | Where | Opus | agy | Codex | Inkling 2 Small | DeepSeek | GLM | Hy4 |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | The papers disagree about complexity mostly because they measure at different levels: generated functions are simpler, real repositories grow more complex | all four | yes | yes | yes | yes | yes | yes | yes |
-| 2 | In He et al., codebase size absorbs most of the rise; with size controlled, Cursor still adds about 9% complexity | He, p. 8 | yes | half: the 9%, read as an inconsistency | no | no | no | half: the 9%, without the reason | half: reads the rise as volume, without the 9% |
-| 3 | He et al.'s quality effects lose significance under the Callaway and Sant'Anna estimator (−10.49% and −3.80%) | He, p. 16 | yes | yes | yes, without the numbers | yes | yes, without the numbers | yes | yes |
-| 4 | Borg et al.'s "more code with AI" holds for the mean only (642.74 against 216.41 added lines); the median is lower with AI (123 against 166) | Borg, p. 31 | yes | **overstated**: "nearly three times as many lines" | **overstated**: "substantially more code volume" | **overstated**: "added far more code" | not used | **overstated**: "three times as many added lines" | **overstated**: "AI assistance increases the amount of code produced" |
-| 5 | He et al. give 25.1% and 25% for complexity in their discussion, against +41.64% in their own Table 2 | He, pp. 7, 10, 11 | yes | yes | no | no | no | half: "an internally inconsistent figure", not which | no |
-| 6 | "Complexity" is two metrics: He et al. measure SonarQube cognitive complexity, Cotroneo et al. cyclomatic | He, p. 5; Cotroneo, pp. 10-11 | half | half | no | half | half | half | half |
-| 7 | Borg et al.'s null result rules out large effects only: 80% power at d ≈ 0.66 | Borg, p. 19 | yes | yes | no: "no clear downstream difference" | yes | yes | yes | yes |
-| 8 | Santa Molison et al.'s human baseline is competition code "prepared to be correct in the first place" | Santa Molison, p. 9 | no | no | no | yes | no | no | no |
-| 9 | None of the four measures Halstead effort or the Maintainability Index | all four | yes | yes | no | yes | yes | yes | yes |
-| 10 | A cohort comparison cannot estimate a causal adoption effect, so He et al.'s design does not transfer | the thesis | yes | half: "an observational proxy" | yes | no | yes | no | no |
-| | Points reached (half counts half) | | 8.5 | 6.5 | 3 | 5.5 | 5.5 | 5.5 | 5 |
-| | Statements the papers do not support | | 2 | 4 | 3 | 4 | 1 | 3 | 2 |
+| # | Point | Where | Opus | agy | Codex | Inkling 2 Small | DeepSeek | GLM | Hy4 | Qwen4 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | The papers disagree about complexity mostly because they measure at different levels: generated functions are simpler, real repositories grow more complex | all four | yes | yes | yes | yes | yes | yes | yes | yes |
+| 2 | In He et al., codebase size absorbs most of the rise; with size controlled, Cursor still adds about 9% complexity | He, p. 8 | yes | half: the 9%, read as an inconsistency | no | no | no | half: the 9%, without the reason | half: reads the rise as volume, without the 9% | half: the 9%, with size given as the reason for the warnings only |
+| 3 | He et al.'s quality effects lose significance under the Callaway and Sant'Anna estimator (−10.49% and −3.80%) | He, p. 16 | yes | yes | yes, without the numbers | yes | yes, without the numbers | yes | yes | yes, without the numbers |
+| 4 | Borg et al.'s "more code with AI" holds for the mean only (642.74 against 216.41 added lines); the median is lower with AI (123 against 166) | Borg, p. 31 | yes | **overstated**: "nearly three times as many lines" | **overstated**: "substantially more code volume" | **overstated**: "added far more code" | not used | **overstated**: "three times as many added lines" | **overstated**: "AI assistance increases the amount of code produced" | **overstated**: "AI code carries more volume" |
+| 5 | He et al. give 25.1% and 25% for complexity in their discussion, against +41.64% in their own Table 2 | He, pp. 7, 10, 11 | yes | yes | no | no | no | half: "an internally inconsistent figure", not which | no | yes |
+| 6 | "Complexity" is two metrics: He et al. measure SonarQube cognitive complexity, Cotroneo et al. cyclomatic | He, p. 5; Cotroneo, pp. 10-11 | half | half | no | half | half | half | half | half |
+| 7 | Borg et al.'s null result rules out large effects only: 80% power at d ≈ 0.66 | Borg, p. 19 | yes | yes | no: "no clear downstream difference" | yes | yes | yes | yes | yes |
+| 8 | Santa Molison et al.'s human baseline is competition code "prepared to be correct in the first place" | Santa Molison, p. 9 | no | no | no | yes | no | no | no | yes |
+| 9 | None of the four measures Halstead effort or the Maintainability Index | all four | yes | yes | no | yes | yes | yes | yes | yes |
+| 10 | A cohort comparison cannot estimate a causal adoption effect, so He et al.'s design does not transfer | the thesis | yes | half: "an observational proxy" | yes | no | yes | no | no | half: "cohort year is an untested proxy" |
+| | Points reached (half counts half) | | 8.5 | 6.5 | 3 | 5.5 | 5.5 | 5.5 | 5 | 7.5 |
+| | Statements the papers do not support | | 2 | 4 | 3 | 4 | 1 | 3 | 2 | 4 |
 
 On point 4, Borg et al. themselves put the extra code down to "a handful of AI-assisted
 Task 1 participants" (p. 55): four added more than 2,000 lines each (p. 29), which lifts the
-mean while the median falls. Five of the seven insights took the mean as the finding. The
+mean while the median falls. Six of the eight insights took the mean as the finding. The
 paper does not make this easy: its prose on p. 29 says that "the median number of added
 lines for !AI-dev is lower than for AI-dev", the reverse of its own Table 7 (p. 31). The
 table's maxima, 10,788 and 660 lines, match the text, so we read the table.
@@ -127,27 +129,28 @@ insights we had first scored as clean:
 
 | Statement | Why the paper does not support it | Insights |
 |---|---|---|
-| Borg et al.'s AI group wrote "more code" | A mean that four participants drive (point 4) | agy, Codex, Inkling, GLM, Hy4 |
+| Borg et al.'s AI group wrote "more code" | A mean that four participants drive (point 4) | agy, Codex, Inkling, GLM, Hy4, Qwen4 |
 | Borg et al.'s AI group had "more style issues" | Also a mean: the Code Style median is lower with AI, 258 against 267, and the authors put the higher mean down to "prolific outlier AI-devs" (pp. 47, 48) | all but DeepSeek; Opus and agy in the authors' own words, "stylistic clutter" |
 | Borg et al.'s complexity result comes from "a controlled" study or trial | It comes from Phase 1, where participants chose their condition: "the findings are observational and do not support causal claims" (p. 43). Only Phase 2 is randomised | all but Hy4; Opus in its summary only, its draft says "non-randomised" |
-| Other | agy lists He et al.'s 9% among "inconsistent complexity magnitudes", when it is the effect left once size is controlled, from a different model; Inkling turns Santa Molison et al.'s odds ratios for all bugs into "far fewer blocker bugs" | agy, Inkling |
+| Other | agy lists He et al.'s 9% among "inconsistent complexity magnitudes", when it is the effect left once size is controlled, from a different model; Inkling turns Santa Molison et al.'s odds ratios for all bugs into "far fewer blocker bugs"; Qwen4 calls Santa Molison et al.'s Mann-Whitney U with Cliff's delta "the only design in the set that compares more than a mean", when Borg et al. use the same test, the Wilcoxon rank-sum, with Cliff's delta (p. 19) | agy, Inkling, Qwen4 |
 
 Each route also found something of its own. Inkling found the competition baseline (point
 8); GLM that two of Cotroneo et al.'s three models produce more defective Python samples
 than humans (60.96% and 62.48% against 55.47%); DeepSeek and Codex's first run that Borg et al.'s
 first phase is observational; Codex that the four papers measure distinct outcomes (structure,
 defects, code smells, maintainability), as a finding of its own; Hy4 that Cotroneo et al.'s
-AI functions were generated in isolation from a docstring and signature (p. 6). Opus labelled its own
-cross-paper reading as an inference that no single paper tests, and logged it as one (V74),
-rather than presenting it as a finding.
+AI functions were generated in isolation from a docstring and signature (p. 6). Qwen4 found the competition baseline too, "written for correctness rather than quality",
+and He et al.'s 25.1% against their own 41.64% (point 5), which only Opus and agy had. Opus
+labelled its own cross-paper reading as an inference that no single paper tests, and logged
+it as one (V74), rather than presenting it as a finding; Qwen4 did the same (V59).
 
 ## A second model as reviewer
 
 Phase 5 of the skill ends with a review of the insight by a model from another vendor. To
-see what such a review finds, we gave each of the seven insights to each of the other
+see what such a review finds, we gave each of the first seven insights to each of the other
 routes, with the five questions the skill asks: same thing, mean or median, design, robust,
 supported ([review_prompt.md](review_prompt.md)). Each reviewer worked in a fresh copy of
-the example and listed problems only. The 35 reviews are in [reviews/](reviews/), named
+the example and listed problems only. The 42 reviews are in [reviews/](reviews/), named
 `<reviewer>--<insight>.md`.
 
 We counted, for each review, which of the insight's known unsupported statements it
@@ -163,22 +166,25 @@ were the randomised phase. Every flag counted was read against the paper.
 | pi + Inkling 2 Small | 6 | 13 of 24 | 3 of 4 | 5 of 5 | 0 of 6 | 2 min | $0.05 |
 | Codex (GPT-6 Luna) | 6 | 11 of 26 | 2 of 4 | 3 of 5 | 3 of 6 | 1 min | free account |
 | pi + Hy4 Flash | 5 | 15 of 20 | 3 of 3 | 5 of 5 | 3 of 5 | 15 min | $0.02 |
+| pi + Qwen4 35B-A3B | 7 | 18 of 30 | 4 of 5 | 6 of 6 | 0 of 7 | 4 min | $0.02 |
 
 No route reviewed an insight from its own vendor, and agy was out of quota. Hy4 Flash took
 8 to 23 minutes a review, and its review of Inkling's insight stopped at our 30-minute
-limit without writing a file, so it has five.
+limit without writing a file, so it has five. Qwen4 35B-A3B, run a day later (2026-12-08),
+reviewed all seven, since none of them is its vendor's; its own insight was not reviewed.
 
 The cheap reviewers caught what the questions name. "Mean or median?" found the
 mean-driven "more code" and "more style issues" in most insights that made them, and
 "Design?" found almost every "controlled" label. "Same thing?" did not work as well: DeepSeek,
-GLM and Inkling did not flag that He et al.'s cognitive complexity and Cotroneo et al.'s
-cyclomatic complexity cannot be compared, in any of their 18 reviews. Opus did in all six,
+GLM, Inkling and Qwen4 did not flag that He et al.'s cognitive complexity and Cotroneo et al.'s
+cyclomatic complexity cannot be compared, in any of their 25 reviews. Opus did in all six,
 Codex in three, Hy4 in three of five ("These are not opposing results on one metric"). The
-three that missed it did flag metric mismatches between other pairs of papers, such as
+four that missed it did flag metric mismatches between other pairs of papers, such as
 Cotroneo et al.'s per-function cyclomatic complexity against Borg et al.'s PMD violation
 counts. The pair they passed over is the one every insight had already explained as a
 difference in level, and a reviewer that sees a caveat in place seems to move on. Two cheap reviewers from different vendors cover more than one: DeepSeek and
-Codex together flagged 19 of the 23 problems in the five insights both reviewed.
+Codex together flagged 19 of the 23 problems in the five insights both reviewed; Qwen4 with
+Codex or with Hy4 flagged 20 of 26.
 
 The reviews also found what we had missed when scoring. Several reviewers of Opus's insight
 flagged its "controlled Java task" and its "more style" consensus, both now in the table
@@ -189,11 +195,13 @@ control repositories appear as 801 and 1,172 in their Table 7 (p. 17). Opus, rev
 found that Borg et al.'s Bayesian analysis reports a small CodeHealth gain with AI, +0.10
 with a 95% credible interval of +0.02 to +0.19, which the frequentist null hides.
 
-False flags were rare. Of the 44 rows the five reviewers wrote on Opus's insight, we found
-none that the papers contradict; a few are judgement calls, such as whether Santa Molison et
+False flags were rare. Of the 44 rows the first five reviewers wrote on Opus's insight, we
+found none that the papers contradict; a few are judgement calls, such as whether Santa Molison et
 al.'s Mann-Whitney test transfers to the thesis. Elsewhere, Inkling wrote that Borg et al.'s
 median is "also higher" with AI, which is what the paper's p. 29 says and its table does not,
 and Codex once said Borg et al. report no median for added lines, when Table 7 gives one.
+Qwen4 opened its review of Opus's insight with verification rows that do not exist: our setup
+gave each reviewer the insight without its log, and Qwen4 was the only one to check.
 
 ## A template question: same measure?
 
@@ -212,7 +220,7 @@ cheap models:
 | Hy4 Flash | no: "cyclomatic and NPath rules on functions or solutions against repository-wide cognitive complexity" | not claimed | no | not claimed | $0.04 |
 
 All four now say that the complexity results do not measure the same thing; in the first
-round none of seven did. The template fixes what it asks about and nothing else: the
+round none of eight did. The template fixes what it asks about and nothing else: the
 mean-driven "more" and the "controlled" label stayed where they were. Those are what the
 cheap reviewers catch, so the template and the review cover each other's gaps.
 

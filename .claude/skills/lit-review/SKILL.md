@@ -6,8 +6,8 @@ description: Literature review pipeline for a diploma student - inventory, searc
 # Literature review
 
 One pipeline for one thesis. Everything specific to this thesis lives in `lit/topic.md`:
-the title, research questions, the chapter section map, topic codes for filenames, and the
-relevance scoring dimensions.
+the title, research questions, the hypothesised contribution, the chapter section map, topic
+codes for filenames, and the relevance scoring dimensions.
 
 Every step reads something small enough to fit in a context window and writes something
 the student can check in five minutes with search: text instead of the PDF, a summary
@@ -194,6 +194,10 @@ Every claim names its paper and page, as in a summary: `key` (p. N). The draft p
 too: a claim without a page cannot be checked, and the student who rewrites the paragraph
 has to find every source again. A consensus needs at least two papers that say it; one
 paper is a finding, not a consensus.
+
+In Gaps, say for each gap whether the hypothesised contribution in `topic.md` closes it, partly
+or not at all. If the papers show that the contribution is already done, or cannot be done
+as planned, say so to the student: the contribution is revised there, not in the insight.
 
 In Contradictions, give each side's metric and tool, level and design, and answer "Same
 measure?". Two results on different metrics or at different levels are not yet a
