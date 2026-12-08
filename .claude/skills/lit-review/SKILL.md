@@ -81,6 +81,18 @@ refused, not that nothing exists. Google Scholar is for the student, in a browse
 Prefer well-cited work for foundations. Citation count is the cheapest available proxy for
 what the field considers settled, and it is what the supervisor will ask about.
 
+A DOI proves that a paper exists, not that it belongs in a thesis. Before a paper goes into
+`status.md`, check its venue (the CORE portal for conferences, SCImago for journals) and the
+inclusion rules in `topic.md`: a preprint needs the citations and the method section they
+ask for, and a paper from a journal outside the field needs a reason to stay. In our test
+every identifier seven agents chose was real; some of the papers still did not meet the
+rules.
+
+One search is a start, not the review. The models we tested chose different sets from the
+same queries, and none found the studies a query did not ask for. After the first papers
+are read, sharpen the queries in `topic.md`, add the anchors they point to, and snowball
+(Phase 4).
+
 Download with `download_arxiv` / `download_semantic` into `lit/pdfs/`, then
 rename to `<topic>_<NN>_<author><year>_<description>.pdf` using the topic codes from
 `topic.md`.
@@ -89,7 +101,9 @@ rename to `<topic>_<NN>_<author><year>_<description>.pdf` using the topic codes 
 
 Anything that cannot be fetched automatically, because it is paywalled, behind a publisher
 login, or has no open-access copy, is written into `lit/download.md` instead of
-being reported in chat and forgotten.
+being reported in chat and forgotten. Before you decide there is no open-access copy, search
+arXiv for the title: a paywalled paper often has its preprint there, which an open-access
+lookup by DOI misses.
 
 That file is the student's fetch queue, so keep it strictly to Author, Year, Title, URL:
 
@@ -147,6 +161,15 @@ cannot be checked and saves nothing. Every finding and every quote carries a pag
 
 Every summary scores relevance on the dimensions in `topic.md`, 0 to 5 each. The scoring
 guide: 5 is core and directly reusable, 3 is useful background, 1 is a keyword match only.
+Give each score a reason with a page, so the student can check it; a score without one has
+to be redone by hand.
+
+If `topic.md` has no research questions or dimensions yet, write "pending" for relevance,
+verdict and section, and score nothing. Never invent dimensions or research questions to
+score against: a score against a blank topic file is invented.
+
+Fill only what you looked up. A venue rank (CORE, SCImago quartile), a citation count or a
+publication status you did not check is written "not checked", never guessed.
 
 The `/notebooklm` skill helps extract quotes, reported challenges and evaluation metrics
 from a paper without rereading it whole.
@@ -170,6 +193,10 @@ with the formula), or drop the claim. Log each case as a row in
 The script only finds suspects. A number it passes can still carry the wrong meaning (a
 standard error called a confidence interval, a log-point effect called a percentage), so
 read each number's sentence against its table once more.
+
+Quotes need their own check: the script checks numbers, not wording. `grep` each quote in
+the converted paper. A quote is the paper's exact words: mark any words left out with "...",
+never join two passages into one, and never add a word inside the quotation marks.
 
 ### Phase 4 — Snowball
 
@@ -222,7 +249,8 @@ cheapest and most deterministic first:
    DOI with `get_crossref_paper_by_doi` or `search_crossref` and compare the authors.
    Record file and line.
 2. **A different LLM**, from another vendor, for what grep cannot settle. Give it the
-   insight, the summaries and the converted papers, and ask it to list problems only, with
+   insight, its `verification.md`, the summaries and the converted papers (without the log
+   it reports the insight's log rows as missing), and ask it to list problems only, with
    file and page, for every comparison, every "more" or "less" and every description of a
    study's design:
    - Same thing? Do the compared results measure the same metric, at the same level
@@ -232,13 +260,19 @@ cheapest and most deterministic first:
      the insight call it what it is?
    - Robust? Does the result hold across the paper's estimators or models, and does the
      paper give other figures for it?
-   - Supported? Does each consensus rest on two papers that really say it?
+   - Supported? Does each consensus rest on two papers that really say it? Is every
+     "only", "none", "first" or "no paper" true of all the papers, not just the one in
+     view?
    It flags; it does not certify. Log each flag and what was done about it.
    Synthesis is where the models we tested differed most: every number was right in all
    of them, the reasoning was not (`docs/example/5-synthesise/` in the starter). In that
    test a cheap reviewer found most mean-for-median and design errors for a few cents,
-   but most of them missed a metric mismatch; two reviewers from different vendors found
-   more than one.
+   but most of them missed a metric mismatch. A model checking its own insight, without
+   knowing it was its own, found about as many errors as in the others' insights, and even
+   the strongest missed one of its own; the gain from another vendor is that two models
+   miss different things. Use two reviewers from different vendors when the section
+   matters: together they found most of what either missed. Which models did well:
+   `docs/setup/routes.md` in the starter.
 3. **The student** judges whether the source supports the argument, and signs off.
 
 One line per claim, one fact per line: id, claim, source key, result (grep: verbatim / partial / not found; DOI: match / mismatch),
@@ -260,6 +294,14 @@ page, which is where wrong years and mangled venue names come from.
 search_crossref(query="exact title")   or   get_crossref_paper_by_doi(doi="10.xxxx/...")
 ```
 
+A preprint with no CrossRef record is verified on arXiv (`search_arxiv`, or the arXiv
+abstract page by its ID): title, authors and year as arXiv gives them.
+
+Cite the published version when one exists, with its DOI, and keep the preprint's arXiv ID
+in `eprint` or a note; search CrossRef by the preprint's title before settling for the
+preprint. A study published twice (a conference paper and a later journal version) is one
+entry, the version you read, with the other noted.
+
 Every entry: author, title, year, and a venue field. DOI where one exists, `eprint` for
 arXiv preprints. Key format `authorYYYYkeyword`, matching `status.md` exactly. No duplicates.
 
@@ -270,7 +312,8 @@ arXiv preprints. Key format `authorYYYYkeyword`, matching `status.md` exactly. N
 3. A paper that cannot be downloaded goes into `download.md` in the same turn, at the top,
    in priority order.
 4. `status.md` is updated in the same turn as the work it records, not later.
-5. No BibTeX entry without MCP verification.
+5. No BibTeX entry without verification: CrossRef through MCP, or arXiv for a preprint with no
+   CrossRef record.
 6. Summaries and insights are English, and follow the writing rules in the root `AGENTS.md`.
 7. Never edit a template to fit one paper.
 8. No insight claim reaches the thesis without a line in `insights/verification.md`.

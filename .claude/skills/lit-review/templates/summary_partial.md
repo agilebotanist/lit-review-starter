@@ -20,6 +20,9 @@
 
 **Verdict:** HIGH / MEDIUM / LOW
 
+<One reason with a page per score. If topic.md has no dimensions or RQs yet: "pending", and no
+scores.>
+
 ## Method
 
 - **Type:** <survey / framework / case study / experiment / tool>

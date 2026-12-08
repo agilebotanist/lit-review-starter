@@ -5,8 +5,8 @@
 | Key | `authorYYYYkeyword` |
 | Authors | <First Author et al.> |
 | Venue | <Journal or Conference, Year> |
-| Rank | <Q1/Q2/A*/A/B/workshop/preprint> |
-| Citations | <N> |
+| Rank | <Q1/Q2/A*/A/B/workshop/preprint, with the source (CORE, SCImago); or "not checked"> |
+| Citations | <N, with the source and date; or "not checked"> |
 | Section | <2.x> |
 | Tier | 1 |
 
@@ -23,7 +23,8 @@ reworded.>
 
 **Verdict:** CRITICAL / HIGH / MEDIUM / LOW
 
-<One or two sentences on what this gives the thesis, naming the RQ it serves.>
+<One or two sentences on what this gives the thesis, naming the RQ it serves. One reason with a
+page per score. If topic.md has no dimensions or RQs yet: "pending", and no scores.>
 
 ## Method and validation
 
@@ -40,7 +41,7 @@ reworded.>
 
 ## Quotes
 
-> "<exact quote>" (p. <N>)
+> "<exact quote: the paper's words, omissions marked ...>" (p. <N>)
 
 ## Limitations and threats
 
