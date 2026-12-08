@@ -79,12 +79,45 @@ Two things went wrong, both quietly:
   keeps agents off Google Scholar: they use Semantic Scholar and CrossRef, and you use
   Google Scholar yourself, in a browser.
 
+## Five more models, same search
+
+On 2026-12-08 we ran the same prompt with five more routes, each in a fresh copy with the
+example `topic.md`, told not to download anything (agy was out of quota). We checked every
+DOI against CrossRef and every arXiv ID against arXiv, as for the first two.
+
+| Agent and model | Time | Cost | Papers chosen | DOIs and arXiv IDs real and matching | Among the real review's 18 | Found He et al. |
+|---|---|---|---|---|---|---|
+| Claude Code (Opus 5.5) | 11 min | plan | 9 | 9 of 9 | 2: He, Liu | yes |
+| Claude Code (Sonnet 5.5) | 4 min | $0.95 at API prices | 10 | 10 of 10 | 2: He, Horikawa | yes |
+| Codex (GPT-6 Luna) | 4 min | free account | 5 | 5 of 5 | 1: Liu | no |
+| pi + Inkling 2 Small | 3 min | $0.02 | 10 | 10 of 10 | 2: Pearce, Liu | no |
+| pi + DeepSeek V4.1 Flash | 5 min | $0.02 | 10 | 10 of 10 | 1: Horikawa | no |
+| pi + Hy4 Flash | 11 min | $0.01 | 10 | 10 of 10 | none | no |
+| pi + Qwen4 35B-A3B | 4 min | $0.01 | 6 | 6 of 6 | none | no |
+
+Pi runs went through OpenRouter. Every identifier is real and matches its title, first author
+and year: none of the 46 was invented. The runs differ in what they chose, not in whether
+it exists.
+
+Seven runs chose 30 different papers. The ones several runs agree on are the obvious
+starting set: Yetistiren et al. on Copilot's code quality (five runs, in its 2022 or 2023
+version), Cotroneo et al., Santa Molison et al. and Moradi Dakhel et al. (four each), Borg et
+al., Liu et al., Fu et al. on Copilot's security weaknesses, Tosi et al. and Fawareh et al.
+(three each). Only the two Claude runs found He et al., the paper this example rests on.
+
+Check the venue before you trust a pick. A DOI proves that a paper exists, not that it
+belongs in a thesis: two runs chose a paper from a general multidisciplinary journal, and
+several chose recent preprints that cannot yet have the citations `topic.md` asks of a
+preprint. The CORE portal and SCImago tell you where a venue stands.
+
 ## One search is a start, not the review
 
-The real review behind this example has 18 papers in section 2.5. Of the eleven different
-papers the two agents found, two are among them: He et al. and Liu et al. The real section
-leans on studies of LLM refactoring, which neither agent searched for, because the queries
-in `topic.md` do not ask for them. Both agents' picks are defensible, well-cited and
+The real review behind this example has 18 papers in section 2.5. Of the 30 different
+papers the seven runs found, four are among them: He et al., Liu et al., Horikawa et al. (the
+published version of a preprint the review cites) and Pearce et al. (the conference version
+of a study the review cites from its journal reprint). The real section leans on studies of
+LLM refactoring, which no run searched for, because the queries in `topic.md` do not ask
+for them. The first two agents' picks are defensible, well-cited and
 relevant. They are a different starting set, not a wrong one.
 
 What makes a review complete is not one good search: it is the anchors you name in

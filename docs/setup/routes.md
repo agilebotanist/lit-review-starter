@@ -3,6 +3,28 @@
 The workflow is the same in every agent: each reads `AGENTS.md`, which points it to the
 `lit-review` skill. What changes is the model behind it, and so how much you must check.
 
+## Our picks, as of December 2026
+
+From a small set of runs on 2026-12-07 and 08: the five tests on one paper, eight syntheses
+of one thesis section, 56 reviews of those syntheses, and seven searches for one section,
+one run per model. Another paper, section or month may order them differently; run the
+tests before you trust a model.
+
+| | Pick | Why, in our runs | You pay |
+|---|---|---|---|
+| Best single | Claude Code with Opus 5.5 | Best synthesis (8.5 of 10), best reviewer (33 of 35 known errors), with Sonnet the only search to find He et al. | Claude Pro, €20 a month |
+| Best combination | Opus writes; Hy4 Flash and Codex review | On Opus's own insight, Hy4 caught the design and style errors and Codex the metric mismatch: together all three | €20 a month, plus 2 cents a review |
+| Best cheapest | Qwen4 35B-A3B writes (pi + OpenRouter); Hy4 Flash and Codex review | Second-best synthesis (7.5 of 10) for 5 cents, tests for 2 cents, about a cent a paper; the two reviewers caught 4 of its 5 errors | about $1 for a whole review, from $10 of credit |
+| Free | Codex on a free ChatGPT account | Passes every test and is fast; its synthesis reached 3 of 10, so use it as a reviewer | free, with monthly limits |
+
+Even the best single model needs a second one: Opus wrote two statements the papers do not
+support, and checking its own insight blind it found two of its three errors. Hy4 Flash is
+slow, about a quarter of an hour a review; DeepSeek V4.1 Flash is the faster second
+reviewer (3 minutes, 5 cents). Search depends on your queries more than on the model: no
+model found the refactoring studies the real review rests on, because `topic.md` does not
+ask for them. Evidence: [synthesis and reviews](../example/5-synthesise/README.md),
+[search](../example/2-search/README.md), [tests](../../tests/README.md).
+
 ## What we tested
 
 All on 2026-12-07, with the five tests in [tests/README.md](../../tests/README.md), which has
